@@ -7,14 +7,14 @@
   <meta name="description" content="Notepad — catatan sederhana, cepat, dan privat di browser.">
   <title>Notepad</title>
   <style>
-    :root{color-scheme:dark;--bg:#000;--surface:#191919;--surface-hover:#222;--text:#f5f5f5;--muted:#929292;--line:#292929;--blue:#3b82f6;--danger:#ef5555}
+    :root{color-scheme:dark;--bg:#000;--surface:#191919;--surface-hover:#222;--text:#f5f5f5;--muted:#929292;--line:#292929;--header:#171717;--blue:#3b82f6;--danger:#ef5555}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
     button,input,textarea{font:inherit}
     button{cursor:pointer}
-    .shell{width:min(100% - 36px,760px);margin:0 auto;padding:34px 0 90px}
-    header{height:52px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-    .brand{font-size:28px;font-weight:750;letter-spacing:-.8px}
+    .shell{width:min(100% - 36px,760px);margin:0 auto;padding:24px 0 90px}
+    header{height:46px;display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;padding:0 12px;background:var(--header);border:1px solid #252525;border-radius:12px}
+    .brand{font-size:25px;font-weight:750;letter-spacing:-.8px}
     .icon-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:23px;display:grid;place-items:center}
     .icon-btn:hover{background:var(--surface-hover)}
     .menu-wrap{position:relative}
@@ -25,12 +25,12 @@
     .menu .danger{color:#ff7777}
     .search{width:100%;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#101010;color:var(--text);outline:none}
     .search:focus,.title-input:focus{border-color:#555}
-    .list{display:grid;gap:10px}
+    .list{display:grid;gap:8px}
     .note-card{width:100%;padding:17px 18px;text-align:left;border:1px solid transparent;border-radius:14px;background:var(--surface);color:var(--text);transition:background .15s,border-color .15s}
     .note-card:hover{background:var(--surface-hover);border-color:#303030}
     .note-card{display:flex;align-items:stretch;gap:12px;padding:13px 14px;min-width:0;overflow:hidden}
-    .note-icon{width:34px;height:34px;flex:0 0 34px;align-self:flex-start;margin-top:2px;display:grid;place-items:center;border:1px solid #383838;border-radius:10px;background:#222;color:#c8c8c8}
-    .note-icon svg{width:18px;height:18px;display:block}
+    .note-icon{width:42px;height:42px;flex:0 0 42px;align-self:flex-start;margin-top:2px;display:grid;place-items:center;border:1px solid #383838;border-radius:11px;background:#222;color:#dedede}
+    .note-icon svg{width:23px;height:23px;display:block}
     .note-content{display:block;flex:1;min-width:0;overflow:hidden}
     .note-title{display:block;min-width:0;font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .note-divider{height:1px;background:#343434;margin:9px 0 8px}
@@ -40,17 +40,24 @@
     .empty strong{display:block;color:#ddd;font-size:17px;margin-bottom:5px}
     .fab{position:fixed;right:max(24px,calc((100vw - 760px)/2));bottom:28px;width:58px;height:58px;border:0;border-radius:18px;background:var(--blue);color:white;font-size:31px;line-height:1;box-shadow:0 8px 28px #0009}
     .fab:hover{background:#5593ff}
-    .editor-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 24px}
+    .editor-top{height:46px;display:flex;align-items:center;justify-content:space-between;margin:0 0 16px;padding:0 10px;background:var(--header);border:1px solid #252525;border-radius:12px}
+    .editor-back{width:auto;padding:0 8px;font-size:16px;font-weight:650;letter-spacing:.1px}
     .editor-actions{display:flex;gap:5px}
-    .title-input{display:block;width:100%;padding:0 0 12px;border:0;border-bottom:1px solid #222;background:transparent;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.7px;outline:none}
+    .editor-menu-wrap{position:relative}
+    .editor-menu{position:absolute;right:0;top:44px;width:190px;padding:7px;background:#181818;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 40px #000b;z-index:6}
+    .editor-menu[hidden]{display:none}
+    .editor-menu button{display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:14px}
+    .editor-menu button:hover{background:#292929}
+    .editor-menu .danger{color:#ff7777}
+    .title-input{display:block;width:100%;padding:0 0 8px;border:0;border-bottom:1px solid #343434;background:transparent;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.7px;outline:none}
     .title-input::placeholder{color:#626262}
-    .body-input{display:block;width:100%;max-width:100%;min-height:65vh;padding:18px 0 40px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .body-input{display:block;width:100%;max-width:100%;min-height:65vh;padding:10px 0 40px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     .body-input::placeholder{color:#555}
     .status{min-height:20px;color:#777;font-size:12px;margin-top:4px}
     .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:10px 15px;border:1px solid #333;border-radius:10px;background:#202020;color:#eee;font-size:13px;box-shadow:0 8px 25px #0009;z-index:10}
     .toast[hidden]{display:none}
     .hidden-file{display:none}
-    @media(max-width:600px){.shell{width:calc(100% - 32px);padding-top:20px}.brand{font-size:23px}.title-input{font-size:24px}.body-input{font-size:16px;min-height:70vh}.fab{right:20px;bottom:20px}}
+    @media(max-width:600px){.shell{width:calc(100% - 32px);padding-top:14px}.brand{font-size:22px}.title-input{font-size:24px}.body-input{font-size:16px;min-height:70vh}.fab{right:20px;bottom:20px}}
   </style>
 </head>
 <body>
@@ -77,9 +84,10 @@
 
     <section id="editorView" class="view" hidden>
       <div class="editor-top">
-        <button id="backButton" class="icon-btn" aria-label="Kembali">←</button>
-        <div class="editor-actions">
-          <button id="deleteButton" class="icon-btn" aria-label="Hapus catatan">⌫</button>
+        <button id="backButton" class="icon-btn editor-back" aria-label="Kembali ke beranda">Notepad</button>
+        <div class="editor-actions editor-menu-wrap">
+          <button id="editorMenuButton" class="icon-btn" aria-label="Menu catatan" aria-expanded="false">⋮</button>
+          <nav id="editorMenu" class="editor-menu" hidden><button id="deleteButton" class="danger">Hapus catatan</button></nav>
         </div>
       </div>
       <input id="titleInput" class="title-input" maxlength="180" placeholder="Judul" aria-label="Judul catatan">
@@ -109,14 +117,14 @@
   function showList(){editorView.hidden=true;listView.hidden=false;currentId=null;renderList()}
   async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const content=document.createElement('span');content.className='note-content';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);content.append(title,divider,preview,date);b.append(icon,content);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
   async function createNote(){const now=Date.now();const n={id:crypto.randomUUID(),title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}
-  async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;history.pushState({notepadEditor:true},'','#note');listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();if(isNew){titleInput.focus();titleInput.setSelectionRange(0,0)}else{bodyInput.focus();bodyInput.setSelectionRange(0,0)}}
+  async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;history.pushState({notepadEditor:true},'','#note');listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();/* Editor dibuka tanpa memfokuskan input agar keyboard tidak muncul otomatis. */}
   function resizeBody(){bodyInput.style.height='auto';bodyInput.style.height=Math.max(bodyInput.scrollHeight,window.innerHeight*.62)+'px'}
   function scheduleSave(){if(!currentId)return;saveStatus.textContent='Menyimpan…';clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,250)}
   async function saveCurrent(){if(!currentId)return;const id=currentId;try{const old=await getNote(id);if(!old)return;await putNote({...old,title:titleInput.value,body:bodyInput.value,updatedAt:Date.now()});saveStatus.textContent='Tersimpan';}catch(e){saveStatus.textContent='Gagal menyimpan';showToast('Catatan gagal disimpan.')}}
   async function ensureSaved(){clearTimeout(saveTimer);await saveCurrent()}
   async function removeCurrent(){if(!currentId)return;if(!confirm('Hapus catatan ini?'))return;clearTimeout(saveTimer);await deleteNote(currentId);showToast('Catatan dihapus');showList()}
   $('addButton').addEventListener('click',createNote);$('backButton').addEventListener('click',()=>{if(history.state&&history.state.notepadEditor)history.back();else{ensureSaved().then(showList)}});window.addEventListener('popstate',async()=>{if(!editorView.hidden){await ensureSaved();showList()}});
-  $('deleteButton').addEventListener('click',removeCurrent);
+  $('deleteButton').addEventListener('click',()=>{$('editorMenu').hidden=true;removeCurrent()});$('editorMenuButton').addEventListener('click',()=>{const m=$('editorMenu');m.hidden=!m.hidden;$('editorMenuButton').setAttribute('aria-expanded',String(!m.hidden))});
   titleInput.addEventListener('input',scheduleSave);bodyInput.addEventListener('input',()=>{resizeBody();scheduleSave()});
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
   $('searchAction').addEventListener('click',()=>{$('menu').hidden=true;$('searchInput').hidden=false;$('searchInput').focus()});
@@ -126,7 +134,7 @@
   $('importAction').addEventListener('click',()=>{$('menu').hidden=true;$('importFile').click()});
   $('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const notes=Array.isArray(data)?data:data.notes;if(!Array.isArray(notes))throw Error('invalid');for(const n of notes){if(!n||typeof n!=='object'||typeof n.id!=='string')continue;await putNote({id:n.id,title:String(n.title||''),body:String(n.body||''),createdAt:Number(n.createdAt)||Date.now(),updatedAt:Number(n.updatedAt)||Date.now()})}showToast('Cadangan berhasil diimpor');renderList()}catch(err){showToast('File cadangan tidak valid')}e.target.value=''});
   $('deleteAllAction').addEventListener('click',async()=>{ $('menu').hidden=true;if(!confirm('Hapus SEMUA catatan? Tindakan ini tidak bisa dibatalkan.'))return;const notes=await allNotes();for(const n of notes)await deleteNote(n.id);showToast('Semua catatan dihapus');renderList()});
-  document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('menu').hidden=true});
+  document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('menu').hidden=true;if(!e.target.closest('.editor-menu-wrap'))$('editorMenu').hidden=true});
   window.addEventListener('pagehide',()=>{if(currentId){clearTimeout(saveTimer);saveCurrent()}});
   openDB().then(d=>{db=d;renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
 })();
