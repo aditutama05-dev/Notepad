@@ -14,7 +14,7 @@
     button{cursor:pointer}
     .shell{width:min(100% - 36px,760px);margin:0 auto;padding:34px 0 90px}
     header{height:52px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-    .brand{font-size:25px;font-weight:700;letter-spacing:-.8px}
+    .brand{font-size:28px;font-weight:750;letter-spacing:-.8px}
     .icon-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:23px;display:grid;place-items:center}
     .icon-btn:hover{background:var(--surface-hover)}
     .menu-wrap{position:relative}
@@ -28,13 +28,14 @@
     .list{display:grid;gap:10px}
     .note-card{width:100%;padding:17px 18px;text-align:left;border:1px solid transparent;border-radius:14px;background:var(--surface);color:var(--text);transition:background .15s,border-color .15s}
     .note-card:hover{background:var(--surface-hover);border-color:#303030}
-    .note-heading{display:flex;align-items:center;gap:11px;min-width:0}
-    .note-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid #383838;border-radius:10px;background:#222;color:#c8c8c8}
+    .note-card{display:flex;align-items:stretch;gap:12px;padding:13px 14px;min-width:0;overflow:hidden}
+    .note-icon{width:34px;height:34px;flex:0 0 34px;align-self:flex-start;margin-top:2px;display:grid;place-items:center;border:1px solid #383838;border-radius:10px;background:#222;color:#c8c8c8}
     .note-icon svg{width:18px;height:18px;display:block}
+    .note-content{display:block;flex:1;min-width:0;overflow:hidden}
     .note-title{display:block;min-width:0;font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .note-divider{height:1px;background:#343434;margin:13px 0 10px}
-    .note-preview{display:-webkit-box;color:#b5b5b5;font-size:15px;line-height:1.55;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;min-height:calc(1.55em * 2)}
-    .note-date{display:block;color:#777;font-size:12px;margin-top:11px}
+    .note-divider{height:1px;background:#343434;margin:9px 0 8px}
+    .note-preview{display:block;color:#b5b5b5;font-size:14px;line-height:1.45;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .note-date{display:block;color:#777;font-size:12px;margin-top:8px}
     .empty{padding:65px 15px;text-align:center;color:var(--muted)}
     .empty strong{display:block;color:#ddd;font-size:17px;margin-bottom:5px}
     .fab{position:fixed;right:max(24px,calc((100vw - 760px)/2));bottom:28px;width:58px;height:58px;border:0;border-radius:18px;background:var(--blue);color:white;font-size:31px;line-height:1;box-shadow:0 8px 28px #0009}
@@ -43,7 +44,7 @@
     .editor-actions{display:flex;gap:5px}
     .title-input{display:block;width:100%;padding:0 0 12px;border:0;border-bottom:1px solid #222;background:transparent;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.7px;outline:none}
     .title-input::placeholder{color:#626262}
-    .body-input{display:block;width:100%;min-height:65vh;padding:18px 0 40px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap}
+    .body-input{display:block;width:100%;max-width:100%;min-height:65vh;padding:18px 0 40px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     .body-input::placeholder{color:#555}
     .status{min-height:20px;color:#777;font-size:12px;margin-top:4px}
     .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:10px 15px;border:1px solid #333;border-radius:10px;background:#202020;color:#eee;font-size:13px;box-shadow:0 8px 25px #0009;z-index:10}
@@ -106,15 +107,15 @@
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const escapeText=s=>String(s||'');
   function showList(){editorView.hidden=true;listView.hidden=false;currentId=null;renderList()}
-  async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const heading=document.createElement('div');heading.className='note-heading';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';heading.append(icon,title);const divider=document.createElement('div');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);b.append(heading,divider,preview,date);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
+  async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const content=document.createElement('span');content.className='note-content';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);content.append(title,divider,preview,date);b.append(icon,content);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
   async function createNote(){const now=Date.now();const n={id:crypto.randomUUID(),title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}
-  async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();if(isNew){titleInput.focus();titleInput.setSelectionRange(0,0)}else{bodyInput.focus();bodyInput.setSelectionRange(0,0)}}
+  async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;history.pushState({notepadEditor:true},'','#note');listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();if(isNew){titleInput.focus();titleInput.setSelectionRange(0,0)}else{bodyInput.focus();bodyInput.setSelectionRange(0,0)}}
   function resizeBody(){bodyInput.style.height='auto';bodyInput.style.height=Math.max(bodyInput.scrollHeight,window.innerHeight*.62)+'px'}
   function scheduleSave(){if(!currentId)return;saveStatus.textContent='Menyimpan…';clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,250)}
   async function saveCurrent(){if(!currentId)return;const id=currentId;try{const old=await getNote(id);if(!old)return;await putNote({...old,title:titleInput.value,body:bodyInput.value,updatedAt:Date.now()});saveStatus.textContent='Tersimpan';}catch(e){saveStatus.textContent='Gagal menyimpan';showToast('Catatan gagal disimpan.')}}
   async function ensureSaved(){clearTimeout(saveTimer);await saveCurrent()}
   async function removeCurrent(){if(!currentId)return;if(!confirm('Hapus catatan ini?'))return;clearTimeout(saveTimer);await deleteNote(currentId);showToast('Catatan dihapus');showList()}
-  $('addButton').addEventListener('click',createNote);$('backButton').addEventListener('click',async()=>{await ensureSaved();showList()});
+  $('addButton').addEventListener('click',createNote);$('backButton').addEventListener('click',()=>{if(history.state&&history.state.notepadEditor)history.back();else{ensureSaved().then(showList)}});window.addEventListener('popstate',async()=>{if(!editorView.hidden){await ensureSaved();showList()}});
   $('deleteButton').addEventListener('click',removeCurrent);
   titleInput.addEventListener('input',scheduleSave);bodyInput.addEventListener('input',()=>{resizeBody();scheduleSave()});
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
