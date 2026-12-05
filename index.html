@@ -51,13 +51,13 @@
     .editor-menu .danger{color:#ff7777}
     .title-input{display:block;width:100%;padding:0 0 8px;border:0;border-bottom:1px solid #343434;background:transparent;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.7px;outline:none}
     .title-input::placeholder{color:#626262}
-    .body-input{display:block;width:100%;max-width:100%;min-height:65vh;padding:10px 0 40px;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .body-input{display:block;width:100%;max-width:100%;height:calc(100dvh - 190px);min-height:55vh;max-height:none;padding:10px 8px 40px 0;border:0;outline:0;resize:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none; scrollbar-width:thin;scrollbar-color:#444 transparent}
     .body-input::placeholder{color:#555}
     .status{min-height:20px;color:#777;font-size:12px;margin-top:4px}
     .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:10px 15px;border:1px solid #333;border-radius:10px;background:#202020;color:#eee;font-size:13px;box-shadow:0 8px 25px #0009;z-index:10}
     .toast[hidden]{display:none}
     .hidden-file{display:none}
-    @media(max-width:600px){.shell{width:calc(100% - 32px);padding-top:14px}.brand{font-size:22px}.title-input{font-size:24px}.body-input{font-size:16px;min-height:70vh}.fab{right:20px;bottom:20px}}
+    @media(max-width:600px){.shell{width:calc(100% - 32px);padding-top:14px}.brand{font-size:22px}.title-input{font-size:24px}.body-input{height:calc(100dvh - 175px);min-height:55vh;font-size:16px}.fab{right:20px;bottom:20px}}
   </style>
 </head>
 <body>
@@ -118,7 +118,7 @@
   async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const content=document.createElement('span');content.className='note-content';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);content.append(title,divider,preview,date);b.append(icon,content);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
   async function createNote(){const now=Date.now();const n={id:crypto.randomUUID(),title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}
   async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;history.pushState({notepadEditor:true},'','#note');listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();/* Editor dibuka tanpa memfokuskan input agar keyboard tidak muncul otomatis. */}
-  function resizeBody(){bodyInput.style.height='auto';bodyInput.style.height=Math.max(bodyInput.scrollHeight,window.innerHeight*.62)+'px'}
+  function resizeBody(){/* Area isi dibuat tetap dan dapat digeser satu jari; tinggi tidak mengikuti panjang teks. */bodyInput.style.height='';}
   function scheduleSave(){if(!currentId)return;saveStatus.textContent='Menyimpan…';clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,250)}
   async function saveCurrent(){if(!currentId)return;const id=currentId;try{const old=await getNote(id);if(!old)return;await putNote({...old,title:titleInput.value,body:bodyInput.value,updatedAt:Date.now()});saveStatus.textContent='Tersimpan';}catch(e){saveStatus.textContent='Gagal menyimpan';showToast('Catatan gagal disimpan.')}}
   async function ensureSaved(){clearTimeout(saveTimer);await saveCurrent()}
