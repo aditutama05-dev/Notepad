@@ -75,7 +75,6 @@
         <button id="backButton" class="icon-btn" aria-label="Kembali">←</button>
         <div class="editor-actions">
           <button id="deleteButton" class="icon-btn" aria-label="Hapus catatan">⌫</button>
-          <button id="editorMenuButton" class="icon-btn" aria-label="Menu">⋮</button>
         </div>
       </div>
       <input id="titleInput" class="title-input" maxlength="180" placeholder="Judul" aria-label="Judul catatan">
@@ -115,7 +114,6 @@
   $('deleteButton').addEventListener('click',removeCurrent);
   titleInput.addEventListener('input',scheduleSave);bodyInput.addEventListener('input',()=>{resizeBody();scheduleSave()});
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
-  $('editorMenuButton').addEventListener('click',()=>showToast('Penyimpanan otomatis aktif'));
   $('searchAction').addEventListener('click',()=>{$('menu').hidden=true;$('searchInput').hidden=false;$('searchInput').focus()});
   $('searchInput').addEventListener('input',renderList);
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru diubah':'Terlama diubah');$('menu').hidden=true;renderList()});
