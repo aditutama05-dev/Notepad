@@ -7,13 +7,13 @@
   <meta name="description" content="Notepad — catatan sederhana, cepat, dan privat di browser.">
   <title>Notepad</title>
   <style>
-    :root{color-scheme:dark;--bg:#000;--surface:#191919;--surface-hover:#222;--text:#f5f5f5;--muted:#929292;--line:#292929;--header:#171717;--blue:#3b82f6;--danger:#ef5555}
+    :root{color-scheme:dark;--bg:#000;--surface:#191919;--surface-hover:#222;--text:#f5f5f5;--muted:#929292;--line:#292929;--header:#14233f;--blue:#3b82f6;--danger:#ef5555}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
     button,input,textarea{font:inherit}
     button{cursor:pointer}
     .shell{width:min(100% - 36px,760px);margin:0 auto;padding:24px 0 90px}
-    header{height:46px;display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;padding:0 12px;background:var(--header);border:1px solid #252525;border-radius:12px}
+    header{height:46px;display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;padding:0 12px;background:var(--header);border:1px solid #294875;border-radius:12px}
     .brand{font-size:25px;font-weight:750;letter-spacing:-.8px}
     .icon-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:23px;display:grid;place-items:center}
     .icon-btn:hover{background:var(--surface-hover)}
@@ -32,16 +32,17 @@
     .note-icon{width:42px;height:42px;flex:0 0 42px;align-self:flex-start;margin-top:2px;display:grid;place-items:center;border:1px solid #383838;border-radius:11px;background:#222;color:#dedede}
     .note-icon svg{width:23px;height:23px;display:block}
     .note-content{display:block;flex:1;min-width:0;overflow:hidden}
-    .note-title{display:block;min-width:0;font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .note-title{display:block;min-width:0;flex:1;font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .note-heading{display:flex;align-items:center;gap:10px;min-width:0}
     .note-divider{height:1px;background:#343434;margin:9px 0 8px}
     .note-preview{display:block;color:#b5b5b5;font-size:14px;line-height:1.45;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .note-date{display:block;color:#777;font-size:12px;margin-top:8px}
+    .note-date{display:block;flex:0 0 auto;color:#858585;font-size:11px;white-space:nowrap}
     .empty{padding:65px 15px;text-align:center;color:var(--muted)}
     .empty strong{display:block;color:#ddd;font-size:17px;margin-bottom:5px}
     .fab{position:fixed;right:max(24px,calc((100vw - 760px)/2));bottom:28px;width:58px;height:58px;border:0;border-radius:18px;background:var(--blue);color:white;font-size:31px;line-height:1;box-shadow:0 8px 28px #0009}
     .fab:hover{background:#5593ff}
-    .editor-top{height:46px;display:flex;align-items:center;justify-content:space-between;margin:0 0 16px;padding:0 10px;background:var(--header);border:1px solid #252525;border-radius:12px}
-    .editor-back{width:auto;padding:0 8px;font-size:16px;font-weight:650;letter-spacing:.1px}
+    .editor-top{height:46px;display:flex;align-items:center;justify-content:space-between;margin:0 0 16px;padding:0 10px;background:var(--header);border:1px solid #294875;border-radius:12px}
+    .editor-back{width:auto;padding:0 8px;font-size:22px;font-weight:750;letter-spacing:-.5px}
     .editor-actions{display:flex;gap:5px}
     .editor-menu-wrap{position:relative}
     .editor-menu{position:absolute;right:0;top:44px;width:190px;padding:7px;background:#181818;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 40px #000b;z-index:6}
@@ -51,7 +52,7 @@
     .editor-menu .danger{color:#ff7777}
     .title-input{display:block;width:100%;padding:0 0 8px;border:0;border-bottom:1px solid #343434;background:transparent;color:var(--text);font-size:26px;font-weight:700;letter-spacing:-.7px;outline:none}
     .title-input::placeholder{color:#626262}
-    .body-input{display:block;width:100%;max-width:100%;height:calc(100dvh - 190px);min-height:55vh;max-height:none;padding:10px 8px 40px 0;border:0;outline:0;resize:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none; scrollbar-width:thin;scrollbar-color:#444 transparent}
+    .body-input{display:block;width:100%;max-width:100%;height:calc(100dvh - 190px);min-height:55vh;max-height:none;padding:10px 8px 40px 0;border:0;outline:0;resize:none;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;background:transparent;color:#e7e7e7;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none; scrollbar-width:thin;scrollbar-color:#444 transparent}
     .body-input::placeholder{color:#555}
     .status{min-height:20px;color:#777;font-size:12px;margin-top:4px}
     .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:10px 15px;border:1px solid #333;border-radius:10px;background:#202020;color:#eee;font-size:13px;box-shadow:0 8px 25px #0009;z-index:10}
@@ -68,11 +69,11 @@
         <div class="menu-wrap">
           <button id="menuButton" class="icon-btn" aria-label="Buka menu" aria-expanded="false">⋮</button>
           <nav id="menu" class="menu" hidden>
-            <button id="searchAction">Cari Catatan</button>
-            <button id="sortAction">Urutkan: Terbaru diubah</button>
-            <button id="exportAction">Unduh Semua Catatan</button>
-            <button id="importAction">Impor Cadangan JSON</button>
-            <button id="deleteAllAction" class="danger">Hapus Semua Catatan</button>
+            <button id="searchAction">Cari</button>
+            <button id="sortAction">Urutkan: Terbaru</button>
+            <button id="exportAction">Ekspor catatan</button>
+            <button id="importAction">Impor JSON</button>
+            <button id="deleteAllAction" class="danger">Hapus semua</button>
           </nav>
         </div>
       </header>
@@ -115,7 +116,7 @@
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const escapeText=s=>String(s||'');
   function showList(){editorView.hidden=true;listView.hidden=false;currentId=null;renderList()}
-  async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const content=document.createElement('span');content.className='note-content';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);content.append(title,divider,preview,date);b.append(icon,content);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
+  async function renderList(){try{let notes=await allNotes();const q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt);notesList.replaceChildren();emptyState.hidden=notes.length!==0;notes.forEach(n=>{const b=document.createElement('button');b.className='note-card';b.type='button';const icon=document.createElement('span');icon.className='note-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';const content=document.createElement('span');content.className='note-content';const heading=document.createElement('span');heading.className='note-heading';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);heading.append(title,date);const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';content.append(heading,divider,preview);b.append(icon,content);b.addEventListener('click',()=>openEditor(n.id));notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')} }
   async function createNote(){const now=Date.now();const n={id:crypto.randomUUID(),title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}
   async function openEditor(id,isNew=false){const n=await getNote(id);if(!n)return showList();currentId=id;history.pushState({notepadEditor:true},'','#note');listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';saveStatus.textContent='';resizeBody();/* Editor dibuka tanpa memfokuskan input agar keyboard tidak muncul otomatis. */}
   function resizeBody(){/* Area isi dibuat tetap dan dapat digeser satu jari; tinggi tidak mengikuti panjang teks. */bodyInput.style.height='';}
@@ -129,7 +130,7 @@
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
   $('searchAction').addEventListener('click',()=>{$('menu').hidden=true;$('searchInput').hidden=false;$('searchInput').focus()});
   $('searchInput').addEventListener('input',renderList);
-  $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru diubah':'Terlama diubah');$('menu').hidden=true;renderList()});
+  $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
   $('exportAction').addEventListener('click',async()=>{const notes=await allNotes();const blob=new Blob([JSON.stringify({format:'notepad-backup',version:1,exportedAt:new Date().toISOString(),notes},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='notepad-backup.json';a.click();URL.revokeObjectURL(url);$('menu').hidden=true;showToast('Cadangan berhasil diunduh')});
   $('importAction').addEventListener('click',()=>{$('menu').hidden=true;$('importFile').click()});
   $('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const notes=Array.isArray(data)?data:data.notes;if(!Array.isArray(notes))throw Error('invalid');for(const n of notes){if(!n||typeof n!=='object'||typeof n.id!=='string')continue;await putNote({id:n.id,title:String(n.title||''),body:String(n.body||''),createdAt:Number(n.createdAt)||Date.now(),updatedAt:Number(n.updatedAt)||Date.now()})}showToast('Cadangan berhasil diimpor');renderList()}catch(err){showToast('File cadangan tidak valid')}e.target.value=''});
