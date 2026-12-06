@@ -40,12 +40,12 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
           const idSet = new Set(ids);
-          const script = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).join('\\n');
-          const refs = [...script.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]);
+          const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
+          const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
           const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
           if (missing.length) throw new Error('Missing HTML elements: ' + missing.join(', '));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
