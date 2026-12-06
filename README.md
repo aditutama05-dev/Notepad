@@ -15,7 +15,7 @@ A lightweight, offline-first notes app for the web and Android. The application 
 3. Open the downloaded APK on your Android device.
 4. If Android asks, allow installation from this source, then confirm installation.
 
-The currently published `v1.0.1` APK is debug-signed. The next production release (`v1.0.2`) uses a persistent release key. Configure the two encrypted repository secrets using [SIGNING-SETUP.md](SIGNING-SETUP.md) before starting that release; the workflow stops rather than publishing a temporary debug-signed APK if signing secrets are missing. Until a signed release is published, Android may require uninstalling the old APK before installing a differently signed build. **Uninstalling the app can delete its locally stored notes and attachments. Export important notes before uninstalling.**
+The currently published `v1.0.1` APK is debug-signed. The next production release (`v1.0.2`) uses a persistent release key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets before starting that release; the workflow stops rather than publishing a temporary debug-signed APK if signing secrets are missing. Until a signed release is published, Android may require uninstalling the old APK before installing a differently signed build. **Uninstalling the app can delete its locally stored notes and attachments. Export important notes before uninstalling.**
 
 ## Features
 
