@@ -1,0 +1,8 @@
+{
+  "appId": "com.aditutama.notepad",
+  "appName": "Notepad",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
