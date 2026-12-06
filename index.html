@@ -111,7 +111,7 @@
   const listView=$('listView'),editorView=$('editorView'),notesList=$('notesList'),emptyState=$('emptyState');
   const titleInput=$('titleInput'),bodyInput=$('bodyInput'),saveStatus=$('saveStatus');
   const openDB=()=>new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('updatedAt','updatedAt')}if(!d.objectStoreNames.contains(VAULT_STORE))d.createObjectStore(VAULT_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-  const request=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode);const req=action(tx.objectStore(STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)});
+  const request=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode);const req=action(tx.objectStore(STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>{if(req.error?.name==='QuotaExceededError')showToast('Penyimpanan hampir penuh. Unduh cadangan dan hapus lampiran yang tidak diperlukan.');reject(req.error)};tx.onabort=()=>reject(tx.error)});
   const allNotes=()=>request('readonly',s=>s.getAll());
   const getNote=id=>request('readonly',s=>s.get(id));
   const putNote=n=>request('readwrite',s=>s.put(n));
