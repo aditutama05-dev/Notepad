@@ -9,7 +9,8 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - Membuat, mengedit, mencari, mengurutkan, dan menyimpan catatan otomatis.
 - Tampilan favorit dan catatan yang disematkan.
 - Folder: buat, buka, ubah nama, hapus, atur warna dan ikon, serta pindahkan catatan. Menghapus folder tidak menghapus catatannya.
-- Arsip, Tempat Sampah, pemulihan, hapus permanen, dan kosongkan Tempat Sampah.
+- Arsip untuk catatan nonaktif (tanpa PIN/enkripsi), terpisah dari ruang Privasi untuk catatan rahasia.
+- Tempat Sampah dengan pemulihan dan penghapusan permanen; tindakan permanen hanya tersedia dari Tempat Sampah.
 - Mode pilih banyak catatan untuk penghapusan.
 - Duplikasi catatan, riwayat hingga 30 versi, Undo/Redo, Focus Mode, statistik tulisan, pengaturan ukuran dan jarak baris.
 - Dikte bahasa Indonesia jika Web Speech API tersedia di browser.
@@ -17,14 +18,14 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - Unduh catatan individual sebagai TXT, Markdown, HTML, atau JSON.
 - Cadangan lengkap JSON, termasuk lampiran, folder, dan data Vault terenkripsi; impor cadangan dengan penanganan ID bentrok.
 - Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
-- Private Vault dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN, recovery key, pergantian PIN, dan penguncian otomatis. Isi Vault dienkripsi sebelum disimpan ke IndexedDB.
+- Ruang Privasi (sebelumnya disebut Vault) dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN tepat 4 angka, recovery key, pergantian PIN, dan penguncian otomatis. Isi Privasi dienkripsi sebelum disimpan ke IndexedDB.
 - PWA installable dengan shell offline dasar.
 
 ## Penyimpanan, privasi, dan pemulihan
 
 Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. Data tidak otomatis tersinkron ke perangkat lain. Menghapus data situs/browser, mengganti browser, atau mengganti perangkat dapat membuat data lokal tidak tersedia. Unduh cadangan lengkap secara berkala dan simpan di lokasi aman.
 
-Vault menggunakan Web Crypto API (AES-GCM dan PBKDF2). Recovery key ditampilkan ketika Vault dibuat; simpan di luar perangkat. Jika PIN dan recovery key hilang, data Vault tidak dapat dipulihkan. Jika recovery key tidak tersedia ketika membuka Vault, sesi hanya dapat digunakan dalam mode baca saja. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
+Ruang Privasi menggunakan Web Crypto API (AES-GCM dan PBKDF2). PIN terdiri dari 4 angka; recovery key ditampilkan ketika Privasi dibuat dan harus disimpan di luar perangkat. Arsip bukan fitur keamanan: catatan Arsip tidak dienkripsi dan tidak memerlukan PIN. Jika PIN dan recovery key hilang, data Vault tidak dapat dipulihkan. Jika recovery key tidak tersedia ketika membuka Privasi, sesi hanya dapat digunakan dalam mode baca saja. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
 
 Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dikte, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
 
