@@ -66,6 +66,7 @@ const server = http.createServer((req, res) => {
         await page.locator('#vaultAction').click();
         await page.locator('.dialog-input').fill('123456');
         await page.locator('#dialogConfirm').click();
+        await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Vault Siap');
         const recoveryKey = (await page.locator('#featureBody p').nth(1).textContent()).trim();
         if (!recoveryKey) throw new Error('Recovery key Vault tidak dibuat.');
         await page.locator('#featureClose').click();
@@ -78,6 +79,7 @@ const server = http.createServer((req, res) => {
         await page.locator('[data-vault-new]').click();
         await page.locator('.dialog-input').fill('Private E2E Note');
         await page.locator('#dialogConfirm').click();
+        await page.getByText('Private E2E Note').waitFor();
         const encryptedRecord = await page.evaluate(() => new Promise((resolve, reject) => {
           const request = indexedDB.open('notepad-alpha', 2);
           request.onerror = () => reject(request.error);
