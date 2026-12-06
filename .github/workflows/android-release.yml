@@ -105,7 +105,7 @@ jobs:
           rm -f "$KEYSTORE" "$RUNNER_TEMP/notepad-aligned.apk"
 
       - name: Upload APK build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Notepad-${{ env.RELEASE_TAG }}-android
           path: Notepad-${{ env.RELEASE_TAG }}-android.apk
