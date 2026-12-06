@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag (for example v1.0.1)"
+        description: "Release tag (for example v1.0.2)"
         required: true
-        default: "v1.0.1"
+        default: "v1.0.2"
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
     if: ${{ github.event_name != 'push' || github.ref_type == 'tag' || startsWith(github.event.head_commit.message, '[release-apk]') }}
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || 'v1.0.1' }}
+      RELEASE_TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || 'v1.0.2' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -51,10 +51,11 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js icon.svg www/
+          cp index.html app.js manifest.webmanifest sw.js icon.svg www/
 
       - name: Install Capacitor
-        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 esbuild
+        run: npm install --no-audit --no-fund --save-exact @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11 @capacitor/app@7.1.2 esbuild@0.28.2
+          npm audit --audit-level=high
 
       - name: Generate Android project
         run: npx cap add android
@@ -67,11 +68,40 @@ jobs:
       - name: Sync web app into Android
         run: npx cap sync android
 
-      - name: Build installable APK
+      - name: Harden Android application manifest
         run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = path.read_text()
+          if 'android:allowBackup=' not in manifest:
+              manifest = manifest.replace("<application", '<application android:allowBackup="false" android:usesCleartextTraffic="false"', 1)
+          path.write_text(manifest)
+          PY
+
+      - name: Build and sign production APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" || -z "${ANDROID_KEYSTORE_PASSWORD}" ]]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD in Settings > Secrets and variables > Actions before publishing."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/notepad-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
           cd android
-          ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Notepad-${RELEASE_TAG}-android.apk
+          ./gradlew --no-daemon assembleRelease
+          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$UNSIGNED"
+          BUILD_TOOLS="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}/build-tools/35.0.0"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/notepad-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias notepad-release --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD --out "../Notepad-${RELEASE_TAG}-android.apk" "$RUNNER_TEMP/notepad-aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "../Notepad-${RELEASE_TAG}-android.apk"
+          cd ..
+          rm -f "$KEYSTORE" "$RUNNER_TEMP/notepad-aligned.apk"
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
@@ -93,9 +123,10 @@ jobs:
             Install the APK attached below.
 
             - Android package: `com.aditutama.notepad`
-            - Build type: installable debug-signed APK
+            - Build type: production release APK signed with the persistent Notepad release key.
+            - Cleartext network traffic and Android automatic app backups are disabled.
             - Notes and attachments remain in the app's local storage on this device.
-            - This initial APK is debug-signed. Future production updates should use a persistent private release-signing key.
+            - Keep the release keystore and its password in secure backups. Losing them prevents future APK updates from using the same Android signing identity.
           files: Notepad-${{ env.RELEASE_TAG }}-android.apk
           draft: false
           prerelease: false
