@@ -1,5 +1,5 @@
-const CACHE_NAME = 'notepad-shell-v3';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'notepad-shell-v4';
+const APP_SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
