@@ -216,7 +216,7 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#importAction').click();
         await restorePage.locator('#importFile').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: backupData });
         await restorePage.locator('#dialogConfirm').click();
-        await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Vault terenkripsi'));
+        await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Ruang Privasi terenkripsi'));
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('#menuButton').click();
         await restorePage.locator('#homeVaultButton').click();
