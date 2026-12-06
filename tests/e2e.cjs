@@ -125,9 +125,7 @@ const server = http.createServer((req, res) => {
         await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Privasi Siap');
         const recoveryKey = (await page.locator('#featureBody p').nth(1).textContent()).trim();
         if (!recoveryKey) throw new Error('Recovery key Privasi tidak dibuat.');
-        await page.locator('#featureClose').click();
-        await page.locator('#menuButton').click();
-        await page.locator('#homeVaultButton').click();
+        await page.locator('#openVaultNow').click();
         await page.locator('[data-vault-new]').waitFor();
         await page.locator('[data-vault-new]').click();
         await page.locator('.dialog-input').fill('Private E2E Note');
