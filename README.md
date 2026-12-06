@@ -18,7 +18,7 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - **Unduh Catatan** mengekspor satu catatan yang sedang dibuka sebagai TXT, Markdown, HTML, atau JSON. JSON satu catatan juga menyertakan lampiran catatan tersebut; format teks hanya berisi judul dan isi tulisan.
 - **Cadangkan Semua Data** membuat satu file JSON pemulihan untuk seluruh catatan (termasuk Arsip dan Tempat Sampah), lampiran, folder, serta data Privasi yang tetap terenkripsi. Gunakan **Impor Catatan** untuk memulihkan file cadangan ini di browser/perangkat lain. Impor menyediakan pilihan mengganti catatan dengan ID sama atau menggabungkannya sebagai salinan baru; folder digabung agar folder lokal yang sudah ada tidak terhapus.
 - Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
-- Ruang Privasi (sebelumnya disebut Vault) dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN tepat 4 angka, recovery key, pergantian PIN, dan penguncian otomatis. Isi Privasi dienkripsi sebelum disimpan ke IndexedDB.
+- Ruang Privasi (sebelumnya disebut Vault) dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN tepat 4 angka, Recovery Key, pergantian PIN, dan penguncian otomatis setelah 5 menit tanpa aktivitas atau ketika tab/aplikasi ditinggalkan. PIN membuka ruang Privasi; Recovery Key diminta sebelum perubahan pertama pada sesi untuk menjaga salinan pemulihan tetap terenkripsi dan sinkron. Jika PIN lupa, Recovery Key dapat mengatur PIN baru. Isi Privasi dienkripsi sebelum disimpan ke IndexedDB.
 - PWA installable dengan shell offline dasar.
 
 ## Penyimpanan, privasi, dan pemulihan
