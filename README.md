@@ -1,47 +1,47 @@
 # Notepad
 
-**Try the live website:** https://aditutama05-dev.github.io/Notepad/
+**Buka aplikasi:** https://aditutama05-dev.github.io/Notepad/
 
-A lightweight, responsive, dark-mode notepad website. Notes and attachments are stored locally in the browser using IndexedDB.
+Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan dukungan instalasi PWA. Catatan disimpan di perangkat melalui IndexedDB; isi catatan tidak dikirim ke server oleh aplikasi.
 
-## Current features
+## Fitur
 
-- Create, edit, search, sort, and automatically save notes.
-- Pin and favorite notes.
-- Assign a folder label to a note.
-- Archive notes and restore them.
-- Move notes to Trash, restore them, or permanently delete them.
-- Keep up to 30 previous text revisions per note.
-- Focus Mode, writing statistics, font size, and line-spacing controls.
-- Optional Indonesian voice dictation where the browser supports Web Speech API.
-- Attach images, audio, video, PDF, DOCX, and other files. Browser preview depends on file type and browser support.
-- Download an individual note as TXT, Markdown, HTML, or JSON.
-- Export a complete JSON backup, including attachments, and import that backup.
-- Import TXT, Markdown, HTML, JSON backups, PDF, and DOCX. PDF and DOCX are currently imported as downloadable/viewable attachments, not converted into editable text.
-- Installable PWA shell with basic offline loading after the app has been cached.
+- Membuat, mengedit, mencari, mengurutkan, dan menyimpan catatan otomatis.
+- Tampilan favorit dan catatan yang disematkan.
+- Folder: buat, buka, ubah nama, hapus, dan pindahkan catatan. Menghapus folder tidak menghapus catatannya.
+- Arsip, Tempat Sampah, pemulihan, hapus permanen, dan kosongkan Tempat Sampah.
+- Mode pilih banyak catatan untuk penghapusan.
+- Duplikasi catatan, riwayat hingga 30 versi, Undo/Redo, Focus Mode, statistik tulisan, pengaturan ukuran dan jarak baris.
+- Dikte bahasa Indonesia jika Web Speech API tersedia di browser.
+- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, serta kontrol pemutaran audio/video.
+- Unduh catatan individual sebagai TXT, Markdown, HTML, atau JSON.
+- Cadangan lengkap JSON, termasuk lampiran, dan impor cadangan. ID bentrok saat impor dibuat sebagai salinan agar catatan yang sudah ada tidak tertimpa.
+- Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
+- Private Vault dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN, recovery key, pergantian PIN, dan penguncian otomatis. Isi Vault dienkripsi sebelum disimpan ke IndexedDB.
+- PWA installable dengan shell offline dasar.
 
-## Storage and privacy
+## Penyimpanan, privasi, dan pemulihan
 
-This is a local-first website. Notes and attachments are stored in the current browser profile and website origin. They are not synchronized to a server. Clearing browser data, changing browser, or changing device can make local data unavailable. Download a complete backup regularly and keep it somewhere safe.
+Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. Data tidak otomatis tersinkron ke perangkat lain. Menghapus data situs/browser, mengganti browser, atau mengganti perangkat dapat membuat data lokal tidak tersedia. Unduh cadangan lengkap secara berkala dan simpan di lokasi aman.
 
-The current version does not yet provide encrypted private notes or PIN protection. Do not store highly sensitive information in it until encrypted storage and recovery have been implemented and tested.
+Vault menggunakan Web Crypto API (AES-GCM dan PBKDF2). Recovery key ditampilkan ketika Vault dibuat; simpan di luar perangkat. Jika PIN dan recovery key hilang, data Vault tidak dapat dipulihkan. Jika recovery key tidak tersedia ketika membuka Vault, sesi hanya dapat digunakan dalam mode baca saja. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
 
-## Run locally
+Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dikte, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
 
-Serve the repository root with a local web server, for example:
+## Menjalankan secara lokal
+
+Jalankan server statis dari direktori repository, misalnya:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Kemudian buka `http://localhost:8000`. Fitur PWA dan Web Crypto tertentu membutuhkan secure context (HTTPS atau localhost).
 
-## Deploy with GitHub Pages
+## Deploy GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` checks the static site and deploys it to GitHub Pages when changes are pushed to `main`.
+Workflow `.github/workflows/pages.yml` memvalidasi sintaks JavaScript tertanam dan men-deploy situs ke GitHub Pages ketika ada push ke branch `main`. Atur **Settings → Pages → Build and deployment → Source** ke **GitHub Actions**.
 
-In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
+## Lisensi
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT. Lihat [LICENSE](LICENSE).
