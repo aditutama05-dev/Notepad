@@ -1,7 +1,7 @@
 {
   "name": "Notepad",
   "short_name": "Notepad",
-  "description": "Catatan pribadi yang ringan dan tersimpan di perangkat.",
+  "description": "A lightweight private notes app stored locally on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
