@@ -2,8 +2,5 @@
   "name": "notepad-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline-first Notepad app for Android and the web",
-  "scripts": {
-    "android:prepare": "node scripts/prepare-android.js"
-  }
+  "description": "Offline-first Notepad application for web and Android"
 }
