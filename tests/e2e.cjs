@@ -119,6 +119,8 @@ const server = http.createServer((req, res) => {
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
+        if (await page.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('Input PIN Privasi tidak dibatasi 4 angka.');
+        if (await page.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('Input PIN Privasi tidak memakai keyboard angka.');
         await page.locator('.dialog-input').fill('1234');
         await page.locator('#dialogConfirm').click();
         await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Privasi Siap');
@@ -220,9 +222,12 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('#menuButton').click();
         await restorePage.locator('#homeVaultButton').click();
-        await restorePage.locator('.dialog-input').fill('1234');
+        await restorePage.locator('.dialog-input').fill('0000');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('.dialog-input').fill(recoveryKey);
+        await restorePage.locator('#dialogConfirm').click();
+        if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('Reset PIN Privasi tidak dibatasi 4 angka.');
+        await restorePage.locator('.dialog-input').fill('4321');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.getByText('E2E Catatan').waitFor();
         await restoreContext.close();
