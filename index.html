@@ -135,7 +135,7 @@
   const vaultRequest=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(VAULT_STORE,mode);const req=action(tx.objectStore(VAULT_STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)});
   const vaultGet=()=>vaultRequest('readonly',s=>s.get('private'));
   const vaultPut=v=>vaultRequest('readwrite',s=>s.put(v));
-  const bytesToB64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+  const bytesToB64=b=>{const bytes=new Uint8Array(b);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)};
   const b64ToBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const deriveVaultKey=async(secret,salt)=>{const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
   const encryptVault=async(value,secret,salt)=>{const iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveVaultKey(secret,salt);const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(value)));return {iv:bytesToB64(iv),cipher:bytesToB64(data)}};
