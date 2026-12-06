@@ -53,6 +53,14 @@ jobs:
           console.log('HTML IDs, JavaScript element references, manifest, and PWA files are valid.');
           NODE
 
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run mobile and desktop browser regression tests
+        run: node tests/e2e.cjs
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
