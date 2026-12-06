@@ -223,12 +223,18 @@ const server = http.createServer((req, res) => {
           });
           if (!record) throw new Error('Cadangan tidak memulihkan record Privasi.');
           const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
-          const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(recovery), 'PBKDF2', false, ['deriveKey']);
-          const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: decode(record.recoverySalt), iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-          const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(record.recoveryIv) }, key, decode(record.recoveryCipher));
-          return JSON.parse(new TextDecoder().decode(clear));
+          const decrypt = async (secret, saltValue, ivValue, cipherValue) => {
+            const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+            const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: decode(saltValue), iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(ivValue) }, key, decode(cipherValue));
+            return JSON.parse(new TextDecoder().decode(clear));
+          };
+          const recoveryPayload = await decrypt(recovery, record.recoverySalt, record.recoveryIv, record.recoveryCipher);
+          const pinPayload = await decrypt('1234', record.pinSalt, record.pinIv, record.pinCipher);
+          return { recoveryPayload, pinPayload };
         }, recoveryKey);
-        if (!restoredPrivatePayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat yang dibuat.');
+        if (!restoredPrivatePayload.recoveryPayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat pada Recovery Key.');
+        if (!restoredPrivatePayload.pinPayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat pada PIN.');
         await restorePage.locator('#homeVaultButton').click();
         if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('PIN saat membuka Privasi tidak dibatasi 4 angka.');
         if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
