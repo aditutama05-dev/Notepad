@@ -113,7 +113,7 @@
   const listView=$('listView'),editorView=$('editorView'),notesList=$('notesList'),emptyState=$('emptyState');
   const titleInput=$('titleInput'),bodyInput=$('bodyInput'),saveStatus=$('saveStatus');
   const openDB=()=>new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('updatedAt','updatedAt')}if(!d.objectStoreNames.contains(VAULT_STORE))d.createObjectStore(VAULT_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-  const request=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode);const req=action(tx.objectStore(STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>{if(req.error?.name==='QuotaExceededError')showToast('Penyimpanan hampir penuh. Unduh cadangan dan hapus lampiran yang tidak diperlukan.');reject(req.error)};tx.onabort=()=>reject(tx.error)});
+  const request=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode);let result;const req=action(tx.objectStore(STORE));req.onsuccess=()=>{result=req.result};req.onerror=()=>{if(req.error?.name==='QuotaExceededError')showToast('Penyimpanan hampir penuh. Unduh cadangan dan hapus lampiran yang tidak diperlukan.');reject(req.error)};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
   const allNotes=()=>request('readonly',s=>s.getAll());
   const getNote=id=>request('readonly',s=>s.get(id));
   const putNote=n=>request('readwrite',s=>s.put(n));
@@ -140,7 +140,7 @@
   function applySnapshot(snap){const pair=JSON.parse(snap);titleInput.value=pair[0];bodyInput.value=pair[1];lastEditorSnapshot=snap;updateLiveStats();scheduleSave()}
   function undo(){captureUndo();if(!undoStack.length){showToast('Tidak ada perubahan untuk diurungkan');return}const now=JSON.stringify([titleInput.value,bodyInput.value]);redoStack.push(now);applySnapshot(undoStack.pop())}
   function redo(){if(!redoStack.length){showToast('Tidak ada perubahan untuk diulangi');return}undoStack.push(JSON.stringify([titleInput.value,bodyInput.value]));applySnapshot(redoStack.pop())}
-  const vaultRequest=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(VAULT_STORE,mode);const req=action(tx.objectStore(VAULT_STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)});
+  const vaultRequest=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction(VAULT_STORE,mode);let result;const req=action(tx.objectStore(VAULT_STORE));req.onsuccess=()=>{result=req.result};req.onerror=()=>reject(req.error);tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
   const vaultGet=()=>vaultRequest('readonly',s=>s.get('private'));
   const vaultPut=v=>vaultRequest('readwrite',s=>s.put(v));
   const bytesToB64=b=>{const bytes=new Uint8Array(b);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)};
