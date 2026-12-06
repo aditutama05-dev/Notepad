@@ -117,7 +117,6 @@ const server = http.createServer((req, res) => {
         await page.locator('[data-folder-delete="E2E Folder Renamed"]').click();
         await page.locator('#dialogConfirm').click();
         await page.locator('#featureClose').click();
-        await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
         if (await page.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('Input PIN Privasi tidak dibatasi 4 angka.');
         if (await page.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('Input PIN Privasi tidak memakai keyboard angka.');
@@ -217,7 +216,6 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Ruang Privasi terenkripsi'));
         await restorePage.locator('#dialogConfirm').click();
-        await restorePage.locator('#menuButton').click();
         await restorePage.locator('#homeVaultButton').click();
         if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('PIN saat membuka Privasi tidak dibatasi 4 angka.');
         if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
