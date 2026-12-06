@@ -47,7 +47,8 @@ jobs:
           const idSet = new Set(ids);
           const script = fs.readFileSync('app.js', 'utf8');
           const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
-          const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
+          const dynamicIds = new Set(['openVaultNow', 'vaultChangePin', 'vaultLock']);
+          const missing = [...new Set(refs.filter(id => !idSet.has(id) && !dynamicIds.has(id)))];
           if (missing.length) throw new Error('Missing HTML elements: ' + missing.join(', '));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
           for (const path of ['sw.js', 'icon.svg', 'app.js']) if (!fs.existsSync(path)) throw new Error('Missing PWA file: ' + path);
