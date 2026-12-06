@@ -15,7 +15,7 @@
     button{cursor:pointer}
     .shell{width:min(100% - 36px,760px);margin:0 auto;padding:0 0 90px}
     header{height:54px;width:100vw;margin-left:calc(50% - 50vw);display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:17px;padding:0 max(16px,calc((100vw - 760px)/2));background:#000;border:0;border-radius:0;position:sticky;top:0;z-index:15}.editor-actions{margin-left:auto}.menu-wrap{margin-left:0}
-    .brand{font-size:25px;font-weight:750;letter-spacing:-.8px}
+    .brand{font-size:25px;font-weight:750;letter-spacing:-.8px;border:0;padding:0;background:transparent;color:var(--text);cursor:pointer}
     .icon-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:23px;display:grid;place-items:center}
     .icon-btn:hover{background:var(--surface-hover)}
     .menu-wrap{position:relative}
@@ -67,7 +67,7 @@
   <main class="shell">
     <section id="listView" class="view">
       <header>
-        <div class="brand">Notepad</div>
+        <button id="homeBrandButton" class="brand" type="button" aria-label="Kembali ke beranda">Notepad</button>
         <div class="editor-actions">
           <button id="homeSearchButton" class="header-shortcut" type="button" aria-label="Cari catatan" title="Cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
           
@@ -252,6 +252,7 @@
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
   $('searchAction').addEventListener('click',()=>{$('menu').hidden=true;$('searchInput').hidden=false;$('searchInput').focus()});
   $('searchInput').addEventListener('input',renderList);
+  $('homeBrandButton').addEventListener('click',()=>{listFilter='active';folderFilter=null;deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;renderList()});
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
   async function blobToDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)})}async function dataURLToBlob(data){const r=await fetch(data);return r.blob()}
   $('storageAction').addEventListener('click',async()=>{ $('menu').hidden=true;try{const estimate=await navigator.storage?.estimate?.();const notes=await allNotes();const attachments=notes.reduce((sum,n)=>sum+(n.attachments||[]).reduce((a,x)=>a+(x.blob?.size||0),0),0);const used=estimate?.usage||0,quota=estimate?.quota||0;feature('Penyimpanan','<p>Catatan: '+notes.length+'</p><p>Ukuran lampiran: '+formatBytes(attachments)+'</p><p>Penggunaan origin: '+(quota?formatBytes(used)+' dari '+formatBytes(quota):'Tidak tersedia')+'</p><p>Ruang tersisa: '+(quota?formatBytes(Math.max(0,quota-used)):'Tidak diketahui')+'</p><p>Unduh cadangan lengkap secara berkala untuk mencegah kehilangan data.</p>')}catch(e){showToast('Informasi penyimpanan tidak tersedia')}});
