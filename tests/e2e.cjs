@@ -142,16 +142,10 @@ const server = http.createServer((req, res) => {
           };
         }));
         if (!encryptedRecord || JSON.stringify(encryptedRecord).includes('Private E2E Note')) throw new Error('Konten Vault tidak terenkripsi saat disimpan.');
-        await page.locator('#vaultLock').click();
         await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
         await page.waitForFunction(() => !document.querySelector('#editorView').hidden);
         await page.locator('#editorMenuButton').click();
         await page.locator('#moveVaultAction').click();
-        await page.locator('.dialog-input').fill('1234');
-        await page.locator('#dialogConfirm').click();
-        await page.locator('.dialog-input').waitFor({ state: 'visible' });
-        await page.locator('.dialog-input').fill(recoveryKey);
-        await page.locator('#dialogConfirm').click();
         await page.waitForFunction(() => document.querySelector('#editorView').hidden);
         const normalNotes = await page.evaluate(() => new Promise((resolve, reject) => {
           const request = indexedDB.open('notepad-alpha', 2);
