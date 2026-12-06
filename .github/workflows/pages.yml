@@ -29,10 +29,11 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline application script found');
-          for (const match of scripts) new Function(match[1]);
-          console.log('Embedded JavaScript syntax is valid.');
+          const app = fs.readFileSync('app.js', 'utf8');
+          if (!html.includes('<script src="./app.js" defer></script>')) throw new Error('External application bundle is not linked');
+          if (!html.includes("script-src 'self'")) throw new Error('Restrictive script CSP is missing');
+          new Function(app);
+          console.log('External application JavaScript syntax and CSP are valid.');
           NODE
 
       - name: Validate page structure and local app references
@@ -44,12 +45,12 @@ jobs:
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
           const idSet = new Set(ids);
-          const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
+          const script = fs.readFileSync('app.js', 'utf8');
           const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
           const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
           if (missing.length) throw new Error('Missing HTML elements: ' + missing.join(', '));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
-          for (const path of ['sw.js', 'icon.svg']) if (!fs.existsSync(path)) throw new Error('Missing PWA file: ' + path);
+          for (const path of ['sw.js', 'icon.svg', 'app.js']) if (!fs.existsSync(path)) throw new Error('Missing PWA file: ' + path);
           console.log('HTML IDs, JavaScript element references, manifest, and PWA files are valid.');
           NODE
 
