@@ -69,15 +69,37 @@ jobs:
       - name: Sync web app into Android
         run: npx cap sync android
 
-      - name: Harden Android application manifest
+      - name: Harden and version Android application
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
         run: |
           python3 - <<'PY'
+          import os
+          import re
           from pathlib import Path
-          path = Path("android/app/src/main/AndroidManifest.xml")
-          manifest = path.read_text()
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text()
           if 'android:allowBackup=' not in manifest:
               manifest = manifest.replace("<application", '<application android:allowBackup="false" android:usesCleartextTraffic="false"', 1)
-          path.write_text(manifest)
+          manifest_path.write_text(manifest)
+
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          match = re.fullmatch(r"(\\d+)\\.(\\d+)\\.(\\d+)", version)
+          if not match:
+              raise SystemExit("Release tag must use semantic version format such as v1.0.2")
+          major, minor, patch = map(int, match.groups())
+          if minor >= 1000 or patch >= 1000:
+              raise SystemExit("Version components must be below 1000")
+          version_code = major * 1_000_000 + minor * 1_000 + patch
+          gradle_path = Path("android/app/build.gradle")
+          gradle = gradle_path.read_text()
+          gradle, code_count = re.subn(r"versionCode\\s+\\d+", f"versionCode {version_code}", gradle, count=1)
+          gradle, name_count = re.subn(r'versionName\\s+"[^"]+"', f'versionName "{version}"', gradle, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not set Android versionCode/versionName in app/build.gradle")
+          gradle_path.write_text(gradle)
+          print(f"Android version: {version} (versionCode {version_code})")
           PY
 
       - name: Build and sign production APK
