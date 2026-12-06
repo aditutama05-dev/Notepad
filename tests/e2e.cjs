@@ -214,6 +214,18 @@ const server = http.createServer((req, res) => {
       await context.close();
       console.log('PASS viewport ' + viewport.width + 'x' + viewport.height);
     }
+    const offlineContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const offlinePage = await offlineContext.newPage();
+    await offlinePage.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+    await offlinePage.evaluate(() => navigator.serviceWorker.ready);
+    await offlinePage.reload({ waitUntil: 'load' });
+    await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await offlineContext.setOffline(true);
+    await offlinePage.reload({ waitUntil: 'domcontentloaded' });
+    await offlinePage.locator('#addButton').waitFor({ state: 'visible' });
+    if (await offlinePage.title() !== 'Notepad') throw new Error('Shell PWA tidak tersedia saat offline.');
+    await offlineContext.setOffline(false);
+    await offlineContext.close();
   } finally {
     if (browser) await browser.close();
     server.close();
