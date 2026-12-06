@@ -13,7 +13,7 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - Mode pilih banyak catatan untuk penghapusan.
 - Duplikasi catatan, riwayat hingga 30 versi, Undo/Redo, Focus Mode, statistik tulisan, pengaturan ukuran dan jarak baris.
 - Dikte bahasa Indonesia jika Web Speech API tersedia di browser.
-- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, ganti/urutkan/hapus/unduh lampiran, serta kontrol pemutaran audio/video.
+- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, ganti/urutkan/hapus/unduh lampiran, pilih beberapa lampiran sekaligus, serta kontrol pemutaran audio/video.
 - Unduh catatan individual sebagai TXT, Markdown, HTML, atau JSON.
 - Cadangan lengkap JSON, termasuk lampiran, folder, dan data Vault terenkripsi; impor cadangan dengan penanganan ID bentrok.
 - Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
@@ -27,6 +27,10 @@ Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. D
 Vault menggunakan Web Crypto API (AES-GCM dan PBKDF2). Recovery key ditampilkan ketika Vault dibuat; simpan di luar perangkat. Jika PIN dan recovery key hilang, data Vault tidak dapat dipulihkan. Jika recovery key tidak tersedia ketika membuka Vault, sesi hanya dapat digunakan dalam mode baca saja. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
 
 Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dikte, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
+
+## Pengujian
+
+Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup CRUD dan penyimpanan setelah reload, Undo/Redo, riwayat versi, Focus Mode, preferensi editor, lampiran, penghapusan multi-pilih, pemulihan Tempat Sampah, folder, enkripsi dan pemindahan Vault, pemulihan cadangan Vault, serta shell offline PWA.
 
 ## Menjalankan secara lokal
 
