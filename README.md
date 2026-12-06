@@ -28,7 +28,7 @@ The currently published `v1.0.1` APK is debug-signed. The next production releas
 - Attach images, audio, video, PDFs, documents, and other files. Attachment selection, preview, playback, replacement, ordering, deletion, and download depend on browser and device support.
 - Export one or multiple notes as TXT, Markdown, HTML, or JSON. JSON exports include attachments.
 - Import text, Markdown, HTML, JSON, PDF, DOCX, and other files. Unsupported document formats are retained as attachments.
-- Private Space protected with AES-GCM encryption, PBKDF2-derived keys, a four-digit PIN, a Recovery Key, PIN changes, and automatic locking after inactivity or when the app is left. The Recovery Key must be stored separately from the device.
+- Private Space protected with AES-GCM encryption, PBKDF2-derived keys, a six-digit PIN for new Private Space vaults (existing vaults keep their current PIN until changed), a Recovery Key, PIN changes, and automatic locking after inactivity or when the app is left. The Recovery Key must be stored separately from the device.
 - Installable PWA with a basic offline application shell.
 - Android package built from the same web application using Capacitor.
 
