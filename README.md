@@ -1,5 +1,8 @@
 # Notepad
 
+**Try the live website:** https://aditutama05-dev.github.io/Notepad/
+
+
 A lightweight, responsive, dark-mode notepad website. The Alpha release focuses on writing notes with a minimal interface and local-first storage.
 
 ## Features
