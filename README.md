@@ -8,7 +8,7 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 
 - Membuat, mengedit, mencari, mengurutkan, dan menyimpan catatan otomatis.
 - Tampilan favorit dan catatan yang disematkan.
-- Folder: buat, buka, ubah nama, hapus, dan pindahkan catatan. Menghapus folder tidak menghapus catatannya.
+- Folder: buat, buka, ubah nama, hapus, atur warna dan ikon, serta pindahkan catatan. Menghapus folder tidak menghapus catatannya.
 - Arsip, Tempat Sampah, pemulihan, hapus permanen, dan kosongkan Tempat Sampah.
 - Mode pilih banyak catatan untuk penghapusan.
 - Duplikasi catatan, riwayat hingga 30 versi, Undo/Redo, Focus Mode, statistik tulisan, pengaturan ukuran dan jarak baris.
