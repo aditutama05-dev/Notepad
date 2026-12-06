@@ -49,10 +49,11 @@ const server = http.createServer((req, res) => {
       if (await page.locator('#liveStats').evaluate(el => getComputedStyle(el).position) !== 'fixed') throw new Error('Statistik tidak berada di pojok bawah editor.');
       if (await page.locator('#editorView .editor-top').evaluate(el => getComputedStyle(el).position) !== 'sticky') throw new Error('Header editor tidak sticky.');
       if (await page.locator('#editorFavoriteButton svg').count() !== 1 || await page.locator('#editorPinButton svg').count() !== 1) throw new Error('Ikon favorit atau pin tidak memakai SVG proporsional.');
+      const mediaPickerPromise = page.waitForEvent('filechooser');
       await page.locator('#editorAttachButton').click();
-      await page.locator('#featureTitle').filter({ hasText: 'Tambah Media' }).waitFor();
-      await page.locator('#featureDialog').click({ position: { x: 4, y: 4 } });
-      if (!(await page.locator('#featureDialog').evaluate(el => el.hidden))) throw new Error('Popup Tambah Media tidak menutup saat area luar ditekan.');
+      const mediaPicker = await mediaPickerPromise;
+      if (await page.locator('#featureDialog').evaluate(el => !el.hidden)) throw new Error('Tombol tambah media masih membuka popup tambahan.');
+      await mediaPicker.setFiles({ name: 'lampiran-awal.txt', mimeType: 'text/plain', buffer: Buffer.from('Lampiran awal') });
       await page.locator('#editorMenuButton').click();
       await page.locator('#settingsAction').click();
       await page.locator('#fontSizeSetting').evaluate(el => { el.value = '22'; el.dispatchEvent(new Event('input', { bubbles: true })); });
