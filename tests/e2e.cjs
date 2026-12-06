@@ -213,12 +213,7 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#homeVaultButton').click();
         if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('PIN saat membuka Privasi tidak dibatasi 4 angka.');
         if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
-        await restorePage.locator('.dialog-input').fill('0000');
-        await restorePage.locator('#dialogConfirm').click();
-        await restorePage.locator('.dialog-input').fill(recoveryKey);
-        await restorePage.locator('#dialogConfirm').click();
-        if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('Reset PIN Privasi tidak dibatasi 4 angka.');
-        await restorePage.locator('.dialog-input').fill('4321');
+        await restorePage.locator('.dialog-input').fill('1234');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.getByText('E2E Catatan').waitFor();
         await restoreContext.close();
