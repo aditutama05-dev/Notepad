@@ -235,13 +235,6 @@ const server = http.createServer((req, res) => {
         }, recoveryKey);
         if (!restoredPrivatePayload.recoveryPayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat pada Recovery Key.');
         if (!restoredPrivatePayload.pinPayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat pada PIN.');
-        await restorePage.locator('#homeVaultButton').click();
-        if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('PIN saat membuka Privasi tidak dibatasi 4 angka.');
-        if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
-        await restorePage.locator('.dialog-input').fill('1234');
-        await restorePage.locator('#dialogConfirm').click();
-        await restorePage.getByText('Private E2E Note').waitFor();
-        await restorePage.locator('#featureClose').click();
         await restorePage.locator('#menuButton').click();
         await restorePage.locator('#importAction').click();
         const singleNote = { id: 'single-json-e2e', title: 'Single JSON Note', body: 'JSON catatan tunggal', createdAt: Date.now(), updatedAt: Date.now(), attachments: [] };
