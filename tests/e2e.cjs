@@ -53,6 +53,36 @@ const server = http.createServer((req, res) => {
       await page.locator('#restoreAction').click();
       await page.waitForFunction(() => !document.querySelector('#listView').hidden);
       if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Pemulihan dari Tempat Sampah gagal.');
+      if (viewport.width === 390) {
+        await page.locator('#menuButton').click();
+        await page.locator('#vaultAction').click();
+        await page.locator('.dialog-input').fill('123456');
+        await page.locator('#dialogConfirm').click();
+        const recoveryKey = (await page.locator('#featureBody p').nth(1).textContent()).trim();
+        if (!recoveryKey) throw new Error('Recovery key Vault tidak dibuat.');
+        await page.locator('#featureClose').click();
+        await page.locator('#menuButton').click();
+        await page.locator('#vaultAction').click();
+        await page.locator('.dialog-input').fill('123456');
+        await page.locator('#dialogConfirm').click();
+        await page.locator('.dialog-input').fill(recoveryKey);
+        await page.locator('#dialogConfirm').click();
+        await page.locator('[data-vault-new]').click();
+        await page.locator('.dialog-input').fill('Private E2E Note');
+        await page.locator('#dialogConfirm').click();
+        const encryptedRecord = await page.evaluate(() => new Promise((resolve, reject) => {
+          const request = indexedDB.open('notepad-alpha', 2);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const tx = request.result.transaction('vault', 'readonly');
+            const get = tx.objectStore('vault').get('private');
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => reject(get.error);
+          };
+        }));
+        if (!encryptedRecord || JSON.stringify(encryptedRecord).includes('Private E2E Note')) throw new Error('Konten Vault tidak terenkripsi saat disimpan.');
+        await page.locator('#vaultLock').click();
+      }
       if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
       await context.close();
       console.log('PASS viewport ' + viewport.width + 'x' + viewport.height);
