@@ -1,0 +1,87 @@
+name: Build Android APK and publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (for example v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest sw.js icon.svg www/
+
+      - name: Install Capacitor
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync web app into Android
+        run: npx cap sync android
+
+      - name: Build installable APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Notepad-${RELEASE_TAG}-android.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Notepad-${{ env.RELEASE_TAG }}-android
+          path: Notepad-${{ env.RELEASE_TAG }}-android.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Notepad ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            ## Notepad for Android
+
+            Install the APK attached below.
+
+            - Android package: `com.aditutama.notepad`
+            - Build type: installable debug-signed APK
+            - Notes and attachments remain in the app's local storage on this device.
+            - This initial APK is debug-signed. Future production updates should use a persistent private release-signing key.
+          files: Notepad-${{ env.RELEASE_TAG }}-android.apk
+          draft: false
+          prerelease: false
+          make_latest: true
