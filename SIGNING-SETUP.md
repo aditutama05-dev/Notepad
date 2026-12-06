@@ -17,7 +17,7 @@ The companion `GITHUB_ACTIONS_SECRETS.txt` file contains the two values needed b
 5. Create `ANDROID_KEYSTORE_PASSWORD`. Copy only the value after `ANDROID_KEYSTORE_PASSWORD=`.
 6. Do not add the values to README, source files, workflow logs, or commit history.
 
-The workflow uses alias `notepad-release` and the same password for the keystore and key entry. GitHub encrypts repository secrets and exposes them only to the release workflow.
+The workflow uses alias `notepad-release` and the same password for the keystore and key entry. The prepared certificate SHA-256 fingerprint is `75:7B:8A:4F:D1:49:E9:13:0A:7E:16:37:89:17:9A:A9:47:04:21:8F:81:D3:52:8C:B3:36:8C:AA:7B:85:97:FB`. GitHub encrypts repository secrets and exposes them only to the release workflow.
 
 ## Publish a signed release
 
