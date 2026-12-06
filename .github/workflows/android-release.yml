@@ -2,6 +2,7 @@ name: Build Android APK and publish release
 
 on:
   push:
+    branches: [main]
     tags:
       - "v*"
   workflow_dispatch:
@@ -16,9 +17,10 @@ permissions:
 
 jobs:
   android:
+    if: ${{ github.event_name != 'push' || github.ref_type == 'tag' || startsWith(github.event.head_commit.message, '[release-apk]') }}
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+      RELEASE_TAG: ${{ inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || 'v1.0.0' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
