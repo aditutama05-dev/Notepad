@@ -65,6 +65,13 @@ const server = http.createServer((req, res) => {
       await page.locator('#exitFocusButton').click();
       if (await page.locator('body').evaluate(el => el.classList.contains('focus-mode'))) throw new Error('Focus Mode tidak dapat ditutup.');
       if (!(await page.locator('.attachment').count())) throw new Error('Lampiran tidak bertahan setelah reload.');
+      await page.locator('#mediaFile').setInputFiles({ name: 'lampiran-kedua.txt', mimeType: 'text/plain', buffer: Buffer.from('Lampiran kedua') });
+      await page.locator('.attachment').filter({ hasText: 'lampiran-kedua.txt' }).waitFor();
+      await page.getByRole('button', { name: 'Pilih banyak' }).click();
+      await page.locator('.attachment input[type="checkbox"]').first().check();
+      await page.getByRole('button', { name: 'Hapus terpilih' }).click();
+      await page.locator('.attachment').filter({ hasText: 'lampiran-kedua.txt' }).waitFor();
+      if (await page.locator('.attachment').count() !== 1) throw new Error('Penghapusan lampiran terpilih gagal.');
       await page.locator('#editorMenuButton').click();
       await page.locator('#deleteButton').click();
       await page.locator('#dialogConfirm').click();
@@ -142,7 +149,7 @@ const server = http.createServer((req, res) => {
             get.onerror = () => reject(get.error);
           };
         }));
-        if (JSON.stringify(movedVaultRecord).includes('E2E Catatan') || JSON.stringify(movedVaultRecord).includes('Lampiran uji')) throw new Error('Isi catatan atau lampiran bocor sebagai teks biasa di Vault.');
+        if (JSON.stringify(movedVaultRecord).includes('E2E Catatan') || JSON.stringify(movedVaultRecord).includes('Lampiran kedua')) throw new Error('Isi catatan atau lampiran bocor sebagai teks biasa di Vault.');
         await page.locator('#vaultLock').click();
         await page.locator('#addButton').click();
         await page.locator('#titleInput').fill('E2E Select A');
