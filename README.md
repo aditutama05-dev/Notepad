@@ -13,9 +13,9 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - Mode pilih banyak catatan untuk penghapusan.
 - Duplikasi catatan, riwayat hingga 30 versi, Undo/Redo, Focus Mode, statistik tulisan, pengaturan ukuran dan jarak baris.
 - Dikte bahasa Indonesia jika Web Speech API tersedia di browser.
-- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, serta kontrol pemutaran audio/video.
+- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, ganti/urutkan/hapus/unduh lampiran, serta kontrol pemutaran audio/video.
 - Unduh catatan individual sebagai TXT, Markdown, HTML, atau JSON.
-- Cadangan lengkap JSON, termasuk lampiran, dan impor cadangan. ID bentrok saat impor dibuat sebagai salinan agar catatan yang sudah ada tidak tertimpa.
+- Cadangan lengkap JSON, termasuk lampiran, folder, dan data Vault terenkripsi; impor cadangan dengan penanganan ID bentrok.
 - Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
 - Private Vault dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN, recovery key, pergantian PIN, dan penguncian otomatis. Isi Vault dienkripsi sebelum disimpan ke IndexedDB.
 - PWA installable dengan shell offline dasar.
