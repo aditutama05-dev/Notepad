@@ -4,6 +4,7 @@ A lightweight, offline-first notes app for the web and Android. The application 
 
 - **Web app:** https://aditutama05-dev.github.io/Notepad/
 - **Android APK:** download the latest `.apk` from [GitHub Releases](https://github.com/aditutama05-dev/Notepad/releases/latest).
+- **Latest Android release:** `v1.0.1` — larger mobile controls and corrected Android Back navigation.
 - **Source code:** this repository.
 
 ## Download and install on Android
