@@ -55,6 +55,7 @@ jobs:
 
       - name: Install Capacitor
         run: npm install --no-audit --no-fund --save-exact @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11 @capacitor/app@7.1.2 esbuild@0.28.2
+          npm audit fix --audit-level=high
           npm audit --audit-level=high
 
       - name: Generate Android project
