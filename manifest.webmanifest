@@ -1,0 +1,11 @@
+{
+  "name": "Notepad",
+  "short_name": "Notepad",
+  "description": "Catatan pribadi yang ringan dan tersimpan di perangkat.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#14233f",
+  "orientation": "any"
+}
