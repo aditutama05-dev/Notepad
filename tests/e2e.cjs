@@ -210,6 +210,25 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Ruang Privasi terenkripsi'));
         await restorePage.locator('#dialogConfirm').click();
+        const restoredPrivatePayload = await restorePage.evaluate(async recovery => {
+          const record = await new Promise((resolve, reject) => {
+            const request = indexedDB.open('notepad-alpha', 2);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+              const tx = request.result.transaction('vault', 'readonly');
+              const get = tx.objectStore('vault').get('private');
+              get.onsuccess = () => resolve(get.result);
+              get.onerror = () => reject(get.error);
+            };
+          });
+          if (!record) throw new Error('Cadangan tidak memulihkan record Privasi.');
+          const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+          const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(recovery), 'PBKDF2', false, ['deriveKey']);
+          const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: decode(record.recoverySalt), iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+          const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(record.recoveryIv) }, key, decode(record.recoveryCipher));
+          return JSON.parse(new TextDecoder().decode(clear));
+        }, recoveryKey);
+        if (!restoredPrivatePayload.some(note => note.title === 'Private E2E Note')) throw new Error('Cadangan Privasi tidak memuat catatan privat yang dibuat.');
         await restorePage.locator('#homeVaultButton').click();
         if (await restorePage.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('PIN saat membuka Privasi tidak dibatasi 4 angka.');
         if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
