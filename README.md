@@ -9,11 +9,11 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 - Membuat, mengedit, mencari, mengurutkan, dan menyimpan catatan otomatis.
 - Catatan yang disematkan ditandai dengan ikon pin pada kartu; fitur Favorit dihapus agar tidak menduplikasi fungsi pin.
 - Folder: buat, buka, ubah nama, hapus, atur warna dan ikon, serta pindahkan catatan. Menghapus folder tidak menghapus catatannya.
-- Tempat Sampah dengan keterangan yang jelas, tombol Pulihkan dan Hapus Permanen langsung pada setiap kartu, serta tombol Kosongkan Sampah di bagian bawah halaman.
-- Mode pilih banyak catatan untuk penghapusan.
-- Undo/Redo dan statistik tulisan. Menu editor disederhanakan menjadi satu tindakan utama: Hapus (memindahkan catatan ke Tempat Sampah).
+- Tempat Sampah dengan keterangan yang jelas dan tombol Pulihkan serta Hapus Permanen langsung pada setiap kartu. Tidak ada tombol hapus semua di bagian bawah.
+- Pilih beberapa catatan melalui tekan lama (800 ms) atau menu Hapus. Pilihan dari menu beranda juga mendukung unduh beberapa catatan sekaligus atau memindahkannya ke Ruang Privasi.
+- Undo/Redo dan statistik tulisan. Menu editor menyediakan Unduh Catatan, Pindahkan ke Privasi, dan Hapus. Unduh dan pindah dari editor langsung berlaku pada catatan yang sedang dibuka.
 - Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, ganti/urutkan/hapus/unduh lampiran, pilih beberapa lampiran sekaligus, serta kontrol pemutaran audio/video.
-- **Unduh Catatan** mengekspor satu catatan yang sedang dibuka sebagai TXT, Markdown, HTML, atau JSON. JSON satu catatan juga menyertakan lampiran catatan tersebut; format teks hanya berisi judul dan isi tulisan.
+- **Unduh Catatan** mengekspor catatan yang sedang dibuka atau beberapa catatan terpilih dari beranda sebagai TXT, Markdown, HTML, atau JSON. JSON menyertakan lampiran; format teks berisi judul dan isi tulisan.
 - Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
 - Ruang Privasi (sebelumnya disebut Vault) dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN tepat 4 angka, Recovery Key, pergantian PIN, dan penguncian otomatis setelah 5 menit tanpa aktivitas atau ketika tab/aplikasi ditinggalkan. PIN membuka ruang Privasi; Recovery Key diminta sebelum perubahan pertama pada sesi untuk menjaga salinan pemulihan tetap terenkripsi dan sinkron. Jika PIN lupa, Recovery Key dapat mengatur PIN baru. Isi Privasi dienkripsi sebelum disimpan ke IndexedDB.
 - PWA installable dengan shell offline dasar.
@@ -24,11 +24,11 @@ Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. D
 
 Ruang Privasi menggunakan Web Crypto API (AES-GCM dan PBKDF2). PIN terdiri dari 4 angka; jika PIN lupa, Recovery Key dapat digunakan untuk mengatur PIN baru. Recovery Key ditampilkan ketika Privasi dibuat dan harus disimpan di luar perangkat. Arsip bukan fitur keamanan: catatan Arsip tidak dienkripsi dan tidak memerlukan PIN. Jika PIN dan Recovery Key sama-sama hilang, data Privasi tidak dapat dipulihkan. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
 
-Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dikte, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
+Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
 
 ## Pengujian
 
-Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup menu ringkas, pembuatan catatan, tekan lama 800 ms untuk memilih catatan, pemindahan ke Tempat Sampah, pemulihan, penghapusan permanen, pemilih lampiran langsung, dan shell offline PWA.
+Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup menu beranda/editor, unduh catatan terpilih, pembuatan catatan, tekan lama 800 ms untuk memilih catatan, pemindahan ke Tempat Sampah, pemulihan, penghapusan permanen, pemilih lampiran langsung, dan shell offline PWA.
 
 ## Menjalankan secara lokal
 
