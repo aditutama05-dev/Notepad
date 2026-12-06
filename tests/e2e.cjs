@@ -32,6 +32,8 @@ const server = http.createServer((req, res) => {
       await page.locator('#titleInput').fill('E2E Catatan');
       await page.locator('#bodyInput').fill('Baris pertama.\nBaris kedua untuk menguji penyimpanan.');
       await page.waitForFunction(() => document.querySelector('#saveStatus').textContent === 'Tersimpan');
+      await page.locator('#mediaFile').setInputFiles({ name: 'lampiran.txt', mimeType: 'text/plain', buffer: Buffer.from('Lampiran uji') });
+      await page.locator('.attachment').waitFor();
       await page.locator('#backButton').click();
       await page.waitForFunction(() => !document.querySelector('#listView').hidden);
       if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Catatan tidak muncul setelah disimpan.');
@@ -39,6 +41,7 @@ const server = http.createServer((req, res) => {
       await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
       if (await page.locator('#titleInput').inputValue() !== 'E2E Catatan') throw new Error('Judul tidak bertahan setelah reload.');
       if (!(await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Isi multiline tidak bertahan setelah reload.');
+      if (!(await page.locator('.attachment').count())) throw new Error('Lampiran tidak bertahan setelah reload.');
       await page.locator('#editorMenuButton').click();
       await page.locator('#deleteButton').click();
       await page.locator('#dialogConfirm').click();
