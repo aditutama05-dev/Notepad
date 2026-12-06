@@ -20,7 +20,7 @@
     .icon-btn:hover{background:var(--surface-hover)}
     .menu-wrap{position:relative}
     .menu{position:absolute;right:0;top:46px;width:190px;padding:5px;background:#181818;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 40px #000b;z-index:5}
-    .menu,.editor-menu{max-height:calc(100dvh - 90px);overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;touch-action:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent;max-width:calc(100vw - 28px)}.dialog{max-height:calc(100dvh - 44px);overflow-y:auto}
+    .menu,.editor-menu{max-height:calc(100dvh - 90px);overflow-y:auto;overflow-x:auto;overscroll-behavior:auto;touch-action:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent;max-width:calc(100vw - 28px)}.dialog{max-height:calc(100dvh - 44px);overflow-y:auto}
     .menu[hidden],.view[hidden]{display:none}
     .menu button{display:block;width:100%;padding:8px 10px;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:13px}
     .menu button:hover{background:#292929}
@@ -44,7 +44,7 @@
     .fab{position:fixed;right:max(24px,calc((100vw - 760px)/2));bottom:28px;width:58px;height:58px;border:0;border-radius:50%;background:var(--header);color:white;font-size:31px;line-height:1;box-shadow:0 8px 28px #0009}
     .fab:hover{background:#5593ff}
     .editor-top{height:54px;width:100vw;margin-left:calc(50% - 50vw);display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px;padding:0 max(16px,calc((100vw - 760px)/2));background:#000;border:0;border-radius:0;position:sticky;top:0;z-index:15}
-    .editor-brand{font-size:22px;font-weight:750;letter-spacing:-.5px}
+    .editor-brand{font-size:22px;font-weight:750;letter-spacing:-.5px;border:0;padding:0;background:transparent;color:var(--text);cursor:pointer}
     .editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-left:auto}.header-shortcut{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:transparent;color:#f2f2f2;display:grid;place-items:center;font-size:20px;line-height:1;padding:0}.header-shortcut:hover,.header-shortcut[aria-pressed="true"]{background:#ffffff1c}.header-shortcut[aria-pressed="true"]{color:#ff7b91}.header-shortcut svg{width:19px;height:19px;display:block}.header-shortcut.heart svg{width:19px;height:19px}.header-shortcut.pin svg{width:16px;height:16px}
     .editor-menu-wrap{position:relative}
     .editor-menu{position:absolute;right:0;top:44px;width:170px;padding:5px;background:#181818;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 40px #000b;z-index:6}
@@ -93,7 +93,7 @@
 
     <section id="editorView" class="view" hidden>
       <div class="editor-top">
-        <div class="editor-brand">Notepad</div>
+        <button id="backButton" class="editor-brand" type="button" aria-label="Kembali ke beranda">Notepad</button>
         <div class="editor-actions editor-menu-wrap">
           <button id="editorFavoriteButton" class="header-shortcut heart" type="button" aria-label="Favorit" aria-pressed="false" title="Favorit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.8c0 5.1-8.8 10.3-8.8 10.3S3.2 13.9 3.2 8.8a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z"/></svg></button>
           <button id="editorPinButton" class="header-shortcut pin" type="button" aria-label="Sematkan" aria-pressed="false" title="Sematkan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg></button>
