@@ -1,0 +1,61 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const target = path.resolve(root, '.' + pathname);
+  if (!target.startsWith(root)) { res.writeHead(403).end(); return; }
+  const file = pathname.endsWith('/') ? path.join(target, 'index.html') : target;
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+      const context = await browser.newContext({ viewport, serviceWorkers: 'block', acceptDownloads: true });
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+      await page.locator('#addButton').click();
+      await page.locator('#titleInput').fill('E2E Catatan');
+      await page.locator('#bodyInput').fill('Baris pertama.\nBaris kedua untuk menguji penyimpanan.');
+      await page.waitForFunction(() => document.querySelector('#saveStatus').textContent === 'Tersimpan');
+      await page.locator('#backButton').click();
+      await page.waitForFunction(() => !document.querySelector('#listView').hidden);
+      if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Catatan tidak muncul setelah disimpan.');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
+      if (await page.locator('#titleInput').inputValue() !== 'E2E Catatan') throw new Error('Judul tidak bertahan setelah reload.');
+      if (!(await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Isi multiline tidak bertahan setelah reload.');
+      await page.locator('#editorMenuButton').click();
+      await page.locator('#deleteButton').click();
+      await page.locator('#dialogConfirm').click();
+      await page.waitForFunction(() => !document.querySelector('#editorView').hidden === false);
+      await page.locator('#menuButton').click();
+      await page.locator('#showTrashAction').click();
+      await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
+      await page.locator('#editorMenuButton').click();
+      await page.locator('#restoreAction').click();
+      await page.waitForFunction(() => !document.querySelector('#listView').hidden);
+      if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Pemulihan dari Tempat Sampah gagal.');
+      if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
+      await context.close();
+      console.log('PASS viewport ' + viewport.width + 'x' + viewport.height);
+    }
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
