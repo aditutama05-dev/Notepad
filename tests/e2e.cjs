@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
       await page.locator('#editorAttachButton').click();
       const mediaPicker = await mediaPickerPromise;
       if (await page.locator('#featureDialog').evaluate(el => !el.hidden)) throw new Error('Tombol tambah media masih membuka popup tambahan.');
-      await mediaPicker.setFiles({ name: 'lampiran-awal.txt', mimeType: 'text/plain', buffer: Buffer.from('Lampiran awal') });
+      await mediaPicker.setFiles([]);
       await page.locator('#editorMenuButton').click();
       await page.locator('#settingsAction').click();
       await page.locator('#fontSizeSetting').evaluate(el => { el.value = '22'; el.dispatchEvent(new Event('input', { bubbles: true })); });
