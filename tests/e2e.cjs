@@ -131,6 +131,7 @@ const server = http.createServer((req, res) => {
         await page.locator('.dialog-input').fill('Private E2E Note');
         await page.locator('#dialogConfirm').click();
         await page.getByText('Private E2E Note').waitFor();
+        await page.locator('#featureDialog').evaluate(el => { el.hidden = true; });
         const encryptedRecord = await page.evaluate(() => new Promise((resolve, reject) => {
           const request = indexedDB.open('notepad-alpha', 2);
           request.onerror = () => reject(request.error);
