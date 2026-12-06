@@ -60,6 +60,7 @@ const server = http.createServer((req, res) => {
       await page.locator('#editorMenuButton').click();
       await page.locator('#restoreAction').click();
       await page.waitForFunction(() => !document.querySelector('#listView').hidden);
+      await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).waitFor();
       if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Pemulihan dari Tempat Sampah gagal.');
       if (viewport.width === 390) {
         await page.locator('#menuButton').click();
