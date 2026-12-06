@@ -44,6 +44,7 @@ const server = http.createServer((req, res) => {
       if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Catatan tidak muncul setelah disimpan.');
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
+      await page.waitForFunction(() => !document.querySelector('#editorView').hidden && document.querySelector('#titleInput').value === 'E2E Catatan');
       if (await page.locator('#titleInput').inputValue() !== 'E2E Catatan') throw new Error('Judul tidak bertahan setelah reload.');
       if (!(await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Isi multiline tidak bertahan setelah reload.');
       if (await page.locator('#bodyInput').evaluate(el => getComputedStyle(el).fontSize) !== '22px') throw new Error('Preferensi ukuran teks tidak bertahan setelah reload.');
@@ -55,6 +56,7 @@ const server = http.createServer((req, res) => {
       await page.locator('#menuButton').click();
       await page.locator('#showTrashAction').click();
       await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
+      await page.waitForFunction(() => !document.querySelector('#editorView').hidden);
       await page.locator('#editorMenuButton').click();
       await page.locator('#restoreAction').click();
       await page.waitForFunction(() => !document.querySelector('#listView').hidden);
