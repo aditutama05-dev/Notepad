@@ -49,11 +49,11 @@ The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
 - Pushing a version tag matching `v*` also starts the APK build and release workflow.
 - The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
 
-The initial `v1.0.0` APK is built from the main branch by the first-release workflow. The workflow prepares the Android SDK command-line tools and required platform packages on the GitHub-hosted runner. The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
+The `v1.0.1` APK includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The workflow prepares the Android SDK command-line tools and required platform packages on the GitHub-hosted runner. The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
 
 ## Testing
 
-GitHub Actions validates the HTML structure, embedded JavaScript, manifest, and PWA files, then runs Playwright browser regression tests on mobile and desktop viewports. Tests cover note creation and autosave, selection mode, long-press cancellation with browser Back, horizontal card gesture support, Trash navigation, import/export paths, attachment picker behavior, and offline PWA loading.
+GitHub Actions validates the HTML structure, embedded JavaScript, manifest, and PWA files, then runs Playwright browser regression tests on mobile and desktop viewports. Tests cover note creation and autosave, Android Back handling in the editor, mobile header sizing, selection mode, long-press cancellation with browser Back, horizontal card gesture support, Trash navigation, import/export paths, attachment picker behavior, and offline PWA loading.
 
 Automated browser tests do not replace physical-device testing on different Android versions and manufacturers.
 
