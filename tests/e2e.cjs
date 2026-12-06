@@ -119,15 +119,15 @@ const server = http.createServer((req, res) => {
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
-        await page.locator('.dialog-input').fill('123456');
+        await page.locator('.dialog-input').fill('1234');
         await page.locator('#dialogConfirm').click();
-        await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Vault Siap');
+        await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Privasi Siap');
         const recoveryKey = (await page.locator('#featureBody p').nth(1).textContent()).trim();
-        if (!recoveryKey) throw new Error('Recovery key Vault tidak dibuat.');
+        if (!recoveryKey) throw new Error('Recovery key Privasi tidak dibuat.');
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
-        await page.locator('.dialog-input').fill('123456');
+        await page.locator('.dialog-input').fill('1234');
         await page.locator('#dialogConfirm').click();
         await page.locator('.dialog-input').fill(recoveryKey);
         await page.locator('#dialogConfirm').click();
@@ -151,7 +151,7 @@ const server = http.createServer((req, res) => {
         await page.waitForFunction(() => !document.querySelector('#editorView').hidden);
         await page.locator('#editorMenuButton').click();
         await page.locator('#moveVaultAction').click();
-        await page.locator('.dialog-input').fill('123456');
+        await page.locator('.dialog-input').fill('1234');
         await page.locator('#dialogConfirm').click();
         await page.locator('.dialog-input').fill(recoveryKey);
         await page.locator('#dialogConfirm').click();
@@ -220,7 +220,7 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('#menuButton').click();
         await restorePage.locator('#homeVaultButton').click();
-        await restorePage.locator('.dialog-input').fill('123456');
+        await restorePage.locator('.dialog-input').fill('1234');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('.dialog-input').fill(recoveryKey);
         await restorePage.locator('#dialogConfirm').click();
