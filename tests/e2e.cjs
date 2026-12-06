@@ -216,6 +216,13 @@ const server = http.createServer((req, res) => {
         await restorePage.locator('.dialog-input').fill('1234');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.getByText('E2E Catatan').waitFor();
+        await restorePage.locator('#featureClose').click();
+        await restorePage.locator('#menuButton').click();
+        await restorePage.locator('#importAction').click();
+        const singleNote = { id: 'single-json-e2e', title: 'Single JSON Note', body: 'JSON catatan tunggal', createdAt: Date.now(), updatedAt: Date.now(), attachments: [] };
+        await restorePage.locator('#importFile').setInputFiles({ name: 'single.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(singleNote)) });
+        await restorePage.locator('#dialogConfirm').click();
+        await restorePage.getByText('Single JSON Note').waitFor();
         await restoreContext.close();
       }
       if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
