@@ -72,7 +72,7 @@
             <button id="searchAction">Cari</button>
             <button id="sortAction">Urutkan: Terbaru</button>
             <button id="importAction">Impor Catatan</button>
-            <button id="deleteAllAction">Hapus</button>
+            <button id="deleteAllAction" class="danger">Hapus</button>
           </nav>
         </div>
       </header>
@@ -149,7 +149,7 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('menu').hidden=true;if(!e.target.closest('.editor-menu-wrap'))$('editorMenu').hidden=true});
   window.addEventListener('pagehide',()=>{if(currentId){clearTimeout(saveTimer);saveCurrent()}});
   window.addEventListener('popstate',async()=>{if(!editorView.hidden){await ensureSaved();showList()}});
-  openDB().then(async d=>{db=d;const match=location.hash.match(/^#note=(.+)$/);if(match){const id=decodeURIComponent(match[1]);const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';resizeBody();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
+  openDB().then(async d=>{db=d;const match=location.hash.match(/^#note=(.+)$/);if(match){const id=decodeURIComponent(match[1]);const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';renderAttachments(n.attachments||[]);resizeBody();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
 })();
 </script>
 </body>
