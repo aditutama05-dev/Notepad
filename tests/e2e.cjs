@@ -129,10 +129,7 @@ const server = http.createServer((req, res) => {
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
-        await page.locator('.dialog-input').fill('1234');
-        await page.locator('#dialogConfirm').click();
-        await page.locator('.dialog-input').fill(recoveryKey);
-        await page.locator('#dialogConfirm').click();
+        await page.locator('[data-vault-new]').waitFor();
         await page.locator('[data-vault-new]').click();
         await page.locator('.dialog-input').fill('Private E2E Note');
         await page.locator('#dialogConfirm').click();
