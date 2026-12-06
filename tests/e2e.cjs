@@ -31,6 +31,11 @@ const server = http.createServer((req, res) => {
       await page.locator('#addButton').click();
       await page.locator('#titleInput').fill('E2E Catatan');
       await page.locator('#bodyInput').fill('Baris pertama.\nBaris kedua untuk menguji penyimpanan.');
+      if (!(await page.locator('#liveStats').textContent()).includes('kata')) throw new Error('Statistik tulisan langsung tidak tampil.');
+      await page.locator('#editorMenuButton').click();
+      await page.locator('#settingsAction').click();
+      await page.locator('#fontSizeSetting').evaluate(el => { el.value = '22'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+      await page.locator('#featureClose').click();
       await page.waitForFunction(() => document.querySelector('#saveStatus').textContent === 'Tersimpan');
       await page.locator('#mediaFile').setInputFiles({ name: 'lampiran.txt', mimeType: 'text/plain', buffer: Buffer.from('Lampiran uji') });
       await page.locator('.attachment').waitFor();
@@ -41,6 +46,7 @@ const server = http.createServer((req, res) => {
       await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
       if (await page.locator('#titleInput').inputValue() !== 'E2E Catatan') throw new Error('Judul tidak bertahan setelah reload.');
       if (!(await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Isi multiline tidak bertahan setelah reload.');
+      if (await page.locator('#bodyInput').evaluate(el => getComputedStyle(el).fontSize) !== '22px') throw new Error('Preferensi ukuran teks tidak bertahan setelah reload.');
       if (!(await page.locator('.attachment').count())) throw new Error('Lampiran tidak bertahan setelah reload.');
       await page.locator('#editorMenuButton').click();
       await page.locator('#deleteButton').click();
