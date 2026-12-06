@@ -215,7 +215,7 @@ const server = http.createServer((req, res) => {
         if (await restorePage.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('PIN saat membuka Privasi tidak memakai keyboard angka.');
         await restorePage.locator('.dialog-input').fill('1234');
         await restorePage.locator('#dialogConfirm').click();
-        await restorePage.getByText('E2E Catatan').waitFor();
+        await restorePage.getByText('Private E2E Note').waitFor();
         await restorePage.locator('#featureClose').click();
         await restorePage.locator('#menuButton').click();
         await restorePage.locator('#importAction').click();
