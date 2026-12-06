@@ -105,18 +105,8 @@ const server = http.createServer((req, res) => {
       if (!(await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).count())) throw new Error('Pemulihan dari Tempat Sampah gagal.');
       if (viewport.width === 390) {
         await page.locator('#menuButton').click();
-        await page.locator('#foldersAction').click();
-        await page.locator('[data-folder-create]').click();
-        await page.locator('.dialog-input').fill('E2E Folder');
-        await page.locator('#dialogConfirm').click();
-        await page.locator('[data-folder-color="E2E Folder"]').waitFor();
-        await page.locator('[data-folder-color="E2E Folder"]').evaluate(el => { el.value = '#123456'; el.dispatchEvent(new Event('change', { bubbles: true })); });
-        await page.locator('[data-folder-rename="E2E Folder"]').click();
-        await page.locator('.dialog-input').fill('E2E Folder Renamed');
-        await page.locator('#dialogConfirm').click();
-        await page.locator('[data-folder-delete="E2E Folder Renamed"]').click();
-        await page.locator('#dialogConfirm').click();
-        await page.locator('#featureClose').click();
+        if (await page.locator('#menu #foldersAction').count()) throw new Error('Aksi buat/kelola folder masih muncul di menu titik tiga.');
+        await page.locator('#menuButton').click();
         await page.locator('#homeVaultButton').click();
         if (await page.locator('.dialog-input').getAttribute('maxlength') !== '4') throw new Error('Input PIN Privasi tidak dibatasi 4 angka.');
         if (await page.locator('.dialog-input').getAttribute('inputmode') !== 'numeric') throw new Error('Input PIN Privasi tidak memakai keyboard angka.');
