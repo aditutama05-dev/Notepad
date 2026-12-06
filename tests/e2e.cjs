@@ -128,6 +128,28 @@ const server = http.createServer((req, res) => {
         }));
         if (JSON.stringify(movedVaultRecord).includes('E2E Catatan') || JSON.stringify(movedVaultRecord).includes('Lampiran uji')) throw new Error('Isi catatan atau lampiran bocor sebagai teks biasa di Vault.');
         await page.locator('#vaultLock').click();
+        await page.locator('#menuButton').click();
+        const backupPromise = page.waitForEvent('download');
+        await page.locator('#backupAction').click();
+        const backup = await backupPromise;
+        const backupData = fs.readFileSync(await backup.path());
+        const restoreContext = await browser.newContext({ viewport, serviceWorkers: 'block' });
+        const restorePage = await restoreContext.newPage();
+        await restorePage.goto('http://127.0.0.1:4173/');
+        await restorePage.locator('#menuButton').click();
+        await restorePage.locator('#importAction').click();
+        await restorePage.locator('#importFile').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: backupData });
+        await restorePage.locator('#dialogConfirm').click();
+        await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Vault terenkripsi'));
+        await restorePage.locator('#dialogConfirm').click();
+        await restorePage.locator('#menuButton').click();
+        await restorePage.locator('#vaultAction').click();
+        await restorePage.locator('.dialog-input').fill('123456');
+        await restorePage.locator('#dialogConfirm').click();
+        await restorePage.locator('.dialog-input').fill(recoveryKey);
+        await restorePage.locator('#dialogConfirm').click();
+        await restorePage.getByText('E2E Catatan').waitFor();
+        await restoreContext.close();
       }
       if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
       await context.close();
