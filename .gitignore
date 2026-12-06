@@ -5,3 +5,11 @@ android/
 *.keystore
 local.properties
 .DS_Store
+
+*.p12
+*.pfx
+*.pem
+*.key
+GITHUB_ACTIONS_SECRETS.txt
+ANDROID_KEYSTORE_BASE64.txt
+ANDROID_KEYSTORE_PASSWORD.txt
