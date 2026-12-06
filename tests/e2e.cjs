@@ -115,7 +115,7 @@ const server = http.createServer((req, res) => {
         await page.locator('#dialogConfirm').click();
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
-        await page.locator('#vaultAction').click();
+        await page.locator('#homeVaultButton').click();
         await page.locator('.dialog-input').fill('123456');
         await page.locator('#dialogConfirm').click();
         await page.waitForFunction(() => document.querySelector('#featureTitle').textContent === 'Vault Siap');
@@ -123,7 +123,7 @@ const server = http.createServer((req, res) => {
         if (!recoveryKey) throw new Error('Recovery key Vault tidak dibuat.');
         await page.locator('#featureClose').click();
         await page.locator('#menuButton').click();
-        await page.locator('#vaultAction').click();
+        await page.locator('#homeVaultButton').click();
         await page.locator('.dialog-input').fill('123456');
         await page.locator('#dialogConfirm').click();
         await page.locator('.dialog-input').fill(recoveryKey);
@@ -165,7 +165,7 @@ const server = http.createServer((req, res) => {
         }));
         if (normalNotes.some(note => note.title === 'E2E Catatan')) throw new Error('Catatan tidak dihapus dari penyimpanan biasa setelah dipindahkan ke Vault.');
         await page.locator('#menuButton').click();
-        await page.locator('#vaultAction').click();
+        await page.locator('#homeVaultButton').click();
         await page.getByText('E2E Catatan').waitFor();
         const movedVaultRecord = await page.evaluate(() => new Promise((resolve, reject) => {
           const request = indexedDB.open('notepad-alpha', 2);
@@ -216,7 +216,7 @@ const server = http.createServer((req, res) => {
         await restorePage.waitForFunction(() => document.querySelector('#dialogMessage').textContent.includes('Vault terenkripsi'));
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('#menuButton').click();
-        await restorePage.locator('#vaultAction').click();
+        await restorePage.locator('#homeVaultButton').click();
         await restorePage.locator('.dialog-input').fill('123456');
         await restorePage.locator('#dialogConfirm').click();
         await restorePage.locator('.dialog-input').fill(recoveryKey);
