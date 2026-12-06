@@ -25,13 +25,13 @@ Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan du
 
 Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. Data tidak otomatis tersinkron ke perangkat lain. Menghapus data situs/browser, mengganti browser, atau mengganti perangkat dapat membuat data lokal tidak tersedia. Unduh cadangan lengkap secara berkala dan simpan di lokasi aman.
 
-Ruang Privasi menggunakan Web Crypto API (AES-GCM dan PBKDF2). PIN terdiri dari 4 angka; jika PIN lupa, Recovery Key dapat digunakan untuk mengatur PIN baru. Recovery Key ditampilkan ketika Privasi dibuat dan harus disimpan di luar perangkat. Arsip bukan fitur keamanan: catatan Arsip tidak dienkripsi dan tidak memerlukan PIN. Jika PIN dan recovery key hilang, data Vault tidak dapat dipulihkan. Jika recovery key tidak tersedia ketika membuka Privasi, sesi hanya dapat digunakan dalam mode baca saja. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
+Ruang Privasi menggunakan Web Crypto API (AES-GCM dan PBKDF2). PIN terdiri dari 4 angka; jika PIN lupa, Recovery Key dapat digunakan untuk mengatur PIN baru. Recovery Key ditampilkan ketika Privasi dibuat dan harus disimpan di luar perangkat. Arsip bukan fitur keamanan: catatan Arsip tidak dienkripsi dan tidak memerlukan PIN. Jika PIN dan Recovery Key sama-sama hilang, data Privasi tidak dapat dipulihkan. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
 
 Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dikte, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
 
 ## Pengujian
 
-Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup CRUD dan penyimpanan setelah reload, Undo/Redo, riwayat versi, Focus Mode, preferensi editor, lampiran, penghapusan multi-pilih, pemulihan Tempat Sampah, folder, enkripsi dan pemindahan Vault, pemulihan cadangan Vault, serta shell offline PWA.
+Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup CRUD dan penyimpanan setelah reload, Undo/Redo, riwayat versi, Focus Mode, preferensi editor, lampiran, penghapusan multi-pilih, pemulihan Tempat Sampah, folder, enkripsi dan pemindahan Privasi, pemulihan cadangan Privasi, serta shell offline PWA.
 
 ## Menjalankan secara lokal
 
