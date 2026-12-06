@@ -70,6 +70,7 @@ const server = http.createServer((req, res) => {
       await page.getByRole('button', { name: 'Pilih banyak' }).click();
       await page.locator('.attachment input[type="checkbox"]').first().check();
       await page.getByRole('button', { name: 'Hapus terpilih' }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.attachment').length === 1);
       await page.locator('.attachment').filter({ hasText: 'lampiran-kedua.txt' }).waitFor();
       if (await page.locator('.attachment').count() !== 1) throw new Error('Penghapusan lampiran terpilih gagal.');
       await page.locator('#editorMenuButton').click();
