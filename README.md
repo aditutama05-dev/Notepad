@@ -4,7 +4,8 @@ A lightweight, offline-first notes app for the web and Android. The application 
 
 - **Web app:** https://aditutama05-dev.github.io/Notepad/
 - **Android APK:** download the latest `.apk` from [GitHub Releases](https://github.com/aditutama05-dev/Notepad/releases/latest).
-- **Latest Android release:** `v1.0.1` — larger mobile controls and corrected Android Back navigation.
+- **Latest published Android release:** `v1.0.1` — larger mobile controls and corrected Android Back navigation.
+- **Next release:** persistent release signing, stricter script policy, Android backup/network hardening, and automated security checks. The signed release is published after the two repository signing secrets are configured.
 - **Source code:** this repository.
 
 ## Download and install on Android
@@ -14,7 +15,7 @@ A lightweight, offline-first notes app for the web and Android. The application 
 3. Open the downloaded APK on your Android device.
 4. If Android asks, allow installation from this source, then confirm installation.
 
-The first published APK is a debug-signed installable build. Android may require the previous app to be uninstalled before installing an APK signed with a different key. **Uninstalling the app can delete its locally stored notes and attachments. Export your important notes before uninstalling.**
+The currently published `v1.0.1` APK is debug-signed. The next production release workflow requires the persistent release key and will stop rather than publish a temporary debug-signed APK if signing secrets are missing. Until a signed release is published, Android may require uninstalling the old APK before installing a differently signed build. **Uninstalling the app can delete its locally stored notes and attachments. Export important notes before uninstalling.**
 
 ## Features
 
@@ -39,7 +40,7 @@ Browser storage and Android app storage are separate. Notes created in the web a
 
 Private Space encrypts its contents before saving them to IndexedDB. The Recovery Key is shown when Private Space is created and should be kept in a safe, separate location. If both the PIN and Recovery Key are lost, Private Space data cannot be recovered. Security also depends on the device and operating system.
 
-Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support.
+Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support. The web app also applies a restrictive Content Security Policy and a no-referrer policy. See [SECURITY.md](SECURITY.md) for the security model and its limitations.
 
 ## Android APK releases
 
@@ -50,7 +51,7 @@ The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
 - Pushing a version tag matching `v*` also starts the APK build and release workflow.
 - The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
 
-The `v1.0.1` APK includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The workflow prepares the Android SDK command-line tools and required platform packages on the GitHub-hosted runner. The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
+The `v1.0.1` APK includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The Android workflow now pins its Capacitor build dependencies, runs an npm vulnerability audit, disables Android automatic app backups and cleartext network traffic, and verifies the APK signature before publishing. Production releases use a persistent private signing key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets. Never publish the keystore or its password in this repository.
 
 ## Testing
 
