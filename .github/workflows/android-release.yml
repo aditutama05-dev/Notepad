@@ -43,10 +43,15 @@ jobs:
           cp index.html manifest.webmanifest sw.js icon.svg www/
 
       - name: Install Capacitor
-        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 esbuild
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Bundle native Android back handler
+        run: |
+          npx esbuild scripts/android-back.js --bundle --format=iife --outfile=www/android-back.js
+          node -e "const fs=require('fs');const p='www/index.html';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('</body>','<script src=\\\"./android-back.js\\\"></script></body>'))"
 
       - name: Sync web app into Android
         run: npx cap sync android
