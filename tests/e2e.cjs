@@ -93,6 +93,41 @@ const server = http.createServer((req, res) => {
         }));
         if (!encryptedRecord || JSON.stringify(encryptedRecord).includes('Private E2E Note')) throw new Error('Konten Vault tidak terenkripsi saat disimpan.');
         await page.locator('#vaultLock').click();
+        await page.locator('.note-card').filter({ hasText: 'E2E Catatan' }).click();
+        await page.waitForFunction(() => !document.querySelector('#editorView').hidden);
+        await page.locator('#editorMenuButton').click();
+        await page.locator('#moveVaultAction').click();
+        await page.locator('.dialog-input').fill('123456');
+        await page.locator('#dialogConfirm').click();
+        await page.locator('.dialog-input').fill(recoveryKey);
+        await page.locator('#dialogConfirm').click();
+        await page.waitForFunction(() => document.querySelector('#editorView').hidden);
+        const normalNotes = await page.evaluate(() => new Promise((resolve, reject) => {
+          const request = indexedDB.open('notepad-alpha', 2);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const tx = request.result.transaction('notes', 'readonly');
+            const get = tx.objectStore('notes').getAll();
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => reject(get.error);
+          };
+        }));
+        if (normalNotes.some(note => note.title === 'E2E Catatan')) throw new Error('Catatan tidak dihapus dari penyimpanan biasa setelah dipindahkan ke Vault.');
+        await page.locator('#menuButton').click();
+        await page.locator('#vaultAction').click();
+        await page.getByText('E2E Catatan').waitFor();
+        const movedVaultRecord = await page.evaluate(() => new Promise((resolve, reject) => {
+          const request = indexedDB.open('notepad-alpha', 2);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const tx = request.result.transaction('vault', 'readonly');
+            const get = tx.objectStore('vault').get('private');
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => reject(get.error);
+          };
+        }));
+        if (JSON.stringify(movedVaultRecord).includes('E2E Catatan') || JSON.stringify(movedVaultRecord).includes('Lampiran uji')) throw new Error('Isi catatan atau lampiran bocor sebagai teks biasa di Vault.');
+        await page.locator('#vaultLock').click();
       }
       if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
       await context.close();
