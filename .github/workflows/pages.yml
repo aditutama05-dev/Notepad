@@ -57,8 +57,9 @@ jobs:
 
       - name: Install browser test dependencies
         run: |
-          npm install --no-save --no-audit --no-fund playwright
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
+          npm install --no-save --no-audit --no-fund playwright
           npx playwright install chromium --only-shell
 
       - name: Run mobile and desktop browser regression tests
