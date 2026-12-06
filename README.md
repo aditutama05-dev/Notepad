@@ -1,49 +1,76 @@
 # Notepad
 
-**Buka aplikasi:** https://aditutama05-dev.github.io/Notepad/
+A lightweight, offline-first notes app for the web and Android. The application uses a dark interface and stores notes and attachments locally on the device.
 
-Notepad adalah aplikasi catatan lokal berbasis web dengan antarmuka gelap dan dukungan instalasi PWA. Catatan disimpan di perangkat melalui IndexedDB; isi catatan tidak dikirim ke server oleh aplikasi.
+- **Web app:** https://aditutama05-dev.github.io/Notepad/
+- **Android APK:** download the latest `.apk` from [GitHub Releases](https://github.com/aditutama05-dev/Notepad/releases/latest).
+- **Source code:** this repository.
 
-## Fitur
+## Download and install on Android
 
-- Membuat, mengedit, mencari, mengurutkan, dan menyimpan catatan otomatis.
-- Catatan yang disematkan ditandai dengan ikon pin pada kartu; fitur Favorit dihapus agar tidak menduplikasi fungsi pin.
-- Folder: buat, buka, ubah nama, hapus, atur warna dan ikon, serta pindahkan catatan. Menghapus folder tidak menghapus catatannya.
-- Tempat Sampah dengan keterangan yang jelas dan tombol Pulihkan serta Hapus Permanen langsung pada setiap kartu. Tidak ada tombol hapus semua di bagian bawah.
-- Pilih beberapa catatan melalui tekan lama (800 ms) atau menu Hapus. Pilihan dari menu beranda juga mendukung unduh beberapa catatan sekaligus atau memindahkannya ke Ruang Privasi.
-- Undo/Redo dan statistik tulisan. Menu editor menyediakan Unduh Catatan, Pindahkan ke Privasi, dan Hapus. Unduh dan pindah dari editor langsung berlaku pada catatan yang sedang dibuka.
-- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pilihan media terpisah, ambil foto dari kamera, rekam audio jika MediaRecorder tersedia, ganti/urutkan/hapus/unduh lampiran, pilih beberapa lampiran sekaligus, serta kontrol pemutaran audio/video.
-- **Unduh Catatan** mengekspor catatan yang sedang dibuka atau beberapa catatan terpilih dari beranda sebagai TXT, Markdown, HTML, atau JSON. JSON menyertakan lampiran; format teks berisi judul dan isi tulisan.
-- Impor file teks, Markdown, HTML, JSON, PDF, DOCX, serta file lain. PDF/DOCX dan format yang tidak dikonversi menjadi teks disimpan sebagai lampiran asli.
-- Ruang Privasi (sebelumnya disebut Vault) dengan enkripsi AES-GCM, kunci berbasis PBKDF2, PIN tepat 4 angka, Recovery Key, pergantian PIN, dan penguncian otomatis setelah 5 menit tanpa aktivitas atau ketika tab/aplikasi ditinggalkan. PIN membuka ruang Privasi; Recovery Key diminta sebelum perubahan pertama pada sesi untuk menjaga salinan pemulihan tetap terenkripsi dan sinkron. Jika PIN lupa, Recovery Key dapat mengatur PIN baru. Isi Privasi dienkripsi sebelum disimpan ke IndexedDB.
-- PWA installable dengan shell offline dasar.
+1. Open the [latest Notepad release](https://github.com/aditutama05-dev/Notepad/releases/latest).
+2. Download the file named `Notepad-<version>-android.apk`.
+3. Open the downloaded APK on your Android device.
+4. If Android asks, allow installation from this source, then confirm installation.
 
-## Penyimpanan, privasi, dan pemulihan
+The first published APK is a debug-signed installable build. Android may require the previous app to be uninstalled before installing an APK signed with a different key. **Uninstalling the app can delete its locally stored notes and attachments. Export your important notes before uninstalling.**
 
-Catatan biasa dan lampiran tersimpan pada profil browser dan origin situs ini. Data tidak otomatis tersinkron ke perangkat lain. Menghapus data situs/browser, mengganti browser, atau mengganti perangkat dapat membuat data lokal tidak tersedia. Unduh cadangan lengkap secara berkala dan simpan di lokasi aman.
+## Features
 
-Ruang Privasi menggunakan Web Crypto API (AES-GCM dan PBKDF2). PIN terdiri dari 4 angka; jika PIN lupa, Recovery Key dapat digunakan untuk mengatur PIN baru. Recovery Key ditampilkan ketika Privasi dibuat dan harus disimpan di luar perangkat. Arsip bukan fitur keamanan: catatan Arsip tidak dienkripsi dan tidak memerlukan PIN. Jika PIN dan Recovery Key sama-sama hilang, data Privasi tidak dapat dipulihkan. Perlindungan Vault bergantung pada keamanan perangkat dan browser yang digunakan.
+- Create, edit, search, sort, and automatically save notes.
+- Pin notes with a filled, highlighted pin indicator.
+- Organize notes in folders. Removing a folder does not silently delete its notes.
+- Trash with per-note restore and permanent deletion.
+- Select multiple notes by long-pressing a card (800 ms) or using the home menu. Selected notes can be deleted, downloaded, or moved to the Private Space.
+- Undo/redo and writing statistics.
+- Attach images, audio, video, PDFs, documents, and other files. Attachment selection, preview, playback, replacement, ordering, deletion, and download depend on browser and device support.
+- Export one or multiple notes as TXT, Markdown, HTML, or JSON. JSON exports include attachments.
+- Import text, Markdown, HTML, JSON, PDF, DOCX, and other files. Unsupported document formats are retained as attachments.
+- Private Space protected with AES-GCM encryption, PBKDF2-derived keys, a four-digit PIN, a Recovery Key, PIN changes, and automatic locking after inactivity or when the app is left. The Recovery Key must be stored separately from the device.
+- Installable PWA with a basic offline application shell.
+- Android package built from the same web application using Capacitor.
 
-Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data penting. Ketersediaan kamera, perekaman, pratinjau dokumen, dan pemutaran media bergantung pada dukungan browser dan izin perangkat.
+## Storage and privacy
 
-## Pengujian
+Regular notes and attachments are stored locally in IndexedDB in the browser profile or Android app sandbox. The application does not upload note contents to a server or synchronize them between devices.
 
-Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup menu beranda/editor, unduh catatan terpilih, pembuatan catatan, tekan lama 800 ms untuk memilih catatan, pemindahan ke Tempat Sampah, pemulihan, penghapusan permanen, pemilih lampiran langsung tanpa popup tambahan, penyimpanan otomatis saat editor ditinggalkan, persistensi setelah muat ulang, dan shell offline PWA.
+Browser storage and Android app storage are separate. Notes created in the web app do not automatically appear in the APK, and vice versa. Clearing browser/site data, uninstalling the Android app, or changing devices can make local data unavailable. Export important notes before clearing data or uninstalling.
 
-## Menjalankan secara lokal
+Private Space encrypts its contents before saving them to IndexedDB. The Recovery Key is shown when Private Space is created and should be kept in a safe, separate location. If both the PIN and Recovery Key are lost, Private Space data cannot be recovered. Security also depends on the device and operating system.
 
-Jalankan server statis dari direktori repository, misalnya:
+Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support.
+
+## Android APK releases
+
+The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
+
+- APK releases are published on the [GitHub Releases page](https://github.com/aditutama05-dev/Notepad/releases).
+- To create a release, run **Actions → Build Android APK and publish release → Run workflow** and enter a version tag such as `v1.0.0`.
+- Pushing a version tag matching `v*` also starts the APK build and release workflow.
+- The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
+
+The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
+
+## Testing
+
+GitHub Actions validates the HTML structure, embedded JavaScript, manifest, and PWA files, then runs Playwright browser regression tests on mobile and desktop viewports. Tests cover note creation and autosave, selection mode, long-press cancellation with browser Back, horizontal card gesture support, Trash navigation, import/export paths, attachment picker behavior, and offline PWA loading.
+
+Automated browser tests do not replace physical-device testing on different Android versions and manufacturers.
+
+## Run locally
+
+Serve the repository with any static HTTP server. For example:
 
 ```bash
 python -m http.server 8000
 ```
 
-Kemudian buka `http://localhost:8000`. Fitur PWA dan Web Crypto tertentu membutuhkan secure context (HTTPS atau localhost).
+Then open `http://localhost:8000`. Some browser APIs, including service workers and Web Crypto, require HTTPS or localhost.
 
-## Deploy GitHub Pages
+## Deploy the website
 
-Workflow `.github/workflows/pages.yml` memvalidasi sintaks JavaScript tertanam dan men-deploy situs ke GitHub Pages ketika ada push ke branch `main`. Atur **Settings → Pages → Build and deployment → Source** ke **GitHub Actions**.
+The `.github/workflows/pages.yml` workflow validates and deploys the website to GitHub Pages after pushes to the `main` branch. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 
-## Lisensi
+## License
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
