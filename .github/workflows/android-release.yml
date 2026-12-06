@@ -96,7 +96,8 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
           test -s "$UNSIGNED"
-          BUILD_TOOLS="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}/build-tools/35.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS="$SDK_ROOT/build-tools/35.0.0"
           "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/notepad-aligned.apk"
           "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias notepad-release --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD --out "../Notepad-${RELEASE_TAG}-android.apk" "$RUNNER_TEMP/notepad-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "../Notepad-${RELEASE_TAG}-android.apk"
