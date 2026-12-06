@@ -43,7 +43,10 @@ const server = http.createServer((req, res) => {
       if ((await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Undo tidak mengembalikan isi sebelumnya.');
       await page.locator('#bodyInput').press('Control+y');
       if (!(await page.locator('#bodyInput').inputValue()).includes('Baris kedua')) throw new Error('Redo tidak memulihkan isi.');
-      if (!(await page.locator('#liveStats').evaluate(el => el.hidden))) throw new Error('Area statistik bawah seharusnya disembunyikan dari editor.');
+      if (await page.locator('#liveStats').evaluate(el => el.hidden)) throw new Error('Statistik harus selalu tampil di editor.');
+      if (!(await page.locator('#liveStats').textContent()).includes('kata')) throw new Error('Statistik kata tidak diperbarui.');
+      if (await page.locator('#editorMenu #statsAction').count()) throw new Error('Statistik masih berada di menu titik tiga editor.');
+      if (await page.locator('#liveStats').evaluate(el => getComputedStyle(el).position) !== 'fixed') throw new Error('Statistik tidak berada di pojok bawah editor.');
       if (await page.locator('#editorView .editor-top').evaluate(el => getComputedStyle(el).position) !== 'sticky') throw new Error('Header editor tidak sticky.');
       if (await page.locator('#editorFavoriteButton svg').count() !== 1 || await page.locator('#editorPinButton svg').count() !== 1) throw new Error('Ikon favorit atau pin tidak memakai SVG proporsional.');
       await page.locator('#editorAttachButton').click();
