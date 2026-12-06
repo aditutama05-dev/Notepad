@@ -28,7 +28,7 @@ Jangan mengandalkan penyimpanan browser sebagai satu-satunya salinan data pentin
 
 ## Pengujian
 
-Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup menu beranda/editor, unduh catatan terpilih, pembuatan catatan, tekan lama 800 ms untuk memilih catatan, pemindahan ke Tempat Sampah, pemulihan, penghapusan permanen, pemilih lampiran langsung, dan shell offline PWA.
+Workflow GitHub Actions menjalankan pemeriksaan struktur dan sintaks serta pengujian browser Playwright pada viewport ponsel dan desktop. Pengujian mencakup menu beranda/editor, unduh catatan terpilih, pembuatan catatan, tekan lama 800 ms untuk memilih catatan, pemindahan ke Tempat Sampah, pemulihan, penghapusan permanen, pemilih lampiran langsung tanpa popup tambahan, penyimpanan otomatis saat editor ditinggalkan, persistensi setelah muat ulang, dan shell offline PWA.
 
 ## Menjalankan secara lokal
 
