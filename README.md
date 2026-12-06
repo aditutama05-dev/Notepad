@@ -49,7 +49,7 @@ The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
 - Pushing a version tag matching `v*` also starts the APK build and release workflow.
 - The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
 
-The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
+The initial `v1.0.0` APK is built from the main branch by the first-release workflow. The current automated release workflow produces a debug-signed APK for installation and testing. A persistent private signing key is required before distributing production updates that can upgrade an existing installation reliably. Never publish a private signing key in this repository.
 
 ## Testing
 
