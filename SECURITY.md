@@ -13,8 +13,6 @@ Include the affected version, Android or browser environment, reproduction steps
 ## Security design and limitations
 
 - Regular notes and attachments are stored locally in browser IndexedDB or the Android application's private WebView storage. There is no account service or remote notes database.
-- Private Space encrypts its serialized contents using AES-GCM with a 256-bit key derived through PBKDF2-HMAC-SHA-256 (310,000 iterations) and a random salt. AES-GCM uses a fresh random 96-bit IV for each encryption.
-- New Private Space vaults require a six-digit PIN; existing four-digit vaults remain compatible until their PIN is changed. A PIN is a convenience unlock secret, not a strong account password. Anyone with a copy of the local encrypted database may attempt offline PIN guesses. Keep the Recovery Key private and store it separately.
 - A compromised device, malicious browser extension, rooted device, modified application, or malicious script running in the same origin may access data while it is unlocked.
 - The Content Security Policy restricts script execution to same-origin external scripts. Inline JavaScript has been moved to `app.js`; inline styles remain allowed for the existing interface.
 - Android builds disable cleartext network traffic and Android automatic application backups. Export important notes yourself before uninstalling or changing devices.
