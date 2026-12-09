@@ -23,7 +23,7 @@ The currently published `v1.0.1` APK is debug-signed. The next production releas
 - Pin notes with a filled, highlighted pin indicator.
 - Organize notes in folders. Removing a folder does not silently delete its notes.
 - Trash with per-note restore and permanent deletion.
-- Select multiple notes by long-pressing a card (800 ms) or using the home menu. Selected notes can be deleted, downloaded, or moved to the Private Space.
+- Select multiple notes by long-pressing a card (800 ms) or using the home menu. Selected notes can be deleted or downloaded.
 - Undo/redo and writing statistics.
 - Attach images, audio, video, PDFs, documents, and other files. Attachment selection, preview, playback, replacement, ordering, deletion, and download depend on browser and device support.
 - Export one or multiple notes as TXT, Markdown, HTML, or JSON. JSON exports include attachments.
@@ -38,7 +38,7 @@ Regular notes and attachments are stored locally in IndexedDB in the browser pro
 
 Browser storage and Android app storage are separate. Notes created in the web app do not automatically appear in the APK, and vice versa. Clearing browser/site data, uninstalling the Android app, or changing devices can make local data unavailable. Export important notes before clearing data or uninstalling.
 
-Private Space encrypts its contents before saving them to IndexedDB. The Recovery Key is shown when Private Space is created and should be kept in a safe, separate location. If both the PIN and Recovery Key are lost, Private Space data cannot be recovered. Security also depends on the device and operating system.
+Notes and attachments stay in local device storage. The application does not provide a separate Private Space or PIN-protected vault.
 
 Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support. The web app also applies a restrictive Content Security Policy and a no-referrer policy. See [SECURITY.md](SECURITY.md) for the security model and its limitations.
 
