@@ -37,7 +37,7 @@ Regular notes and attachments are stored locally in IndexedDB in the browser pro
 
 Browser storage and Android app storage are separate. Notes created in the web app do not automatically appear in the APK, and vice versa. Clearing browser/site data, uninstalling the Android app, or changing devices can make local data unavailable. Export important notes before clearing data or uninstalling.
 
-Notes and attachments stay in local device storage. The application does not provide a separate Private Space or PIN-protected vault.
+Notes and attachments stay in local device storage.
 
 Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support. The web app also applies a restrictive Content Security Policy and a no-referrer policy. See [SECURITY.md](SECURITY.md) for the security model and its limitations.
 
