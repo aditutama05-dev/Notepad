@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="theme-color" content="#14233f">
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="description" content="Notepad — catatan sederhana, cepat, dan privat di browser.">
+  <meta name="description" content="Notepad — catatan sederhana dan cepat di browser.">
   <title>Notepad</title>
   <style>
     :root{color-scheme:dark;--bg:#000;--surface:#191919;--surface-hover:#222;--text:#f5f5f5;--muted:#929292;--line:#292929;--header:#14233f;--blue:#3b82f6;--danger:#ef5555}
@@ -72,16 +72,13 @@
         <button id="homeBrandButton" class="brand" type="button" aria-label="Kembali ke beranda">Notepad</button>
         <div class="editor-actions">
           <button id="homeSearchButton" class="header-shortcut" type="button" aria-label="Cari catatan" title="Cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
-          
-          <button id="homeVaultButton" class="header-shortcut" type="button" aria-label="Buka Privasi" title="Privasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/></svg></button>
         </div>
         <div class="menu-wrap">
           <button id="menuButton" class="icon-btn" aria-label="Buka menu" aria-expanded="false">⋮</button>
           <nav id="menu" class="menu" hidden>
             <button id="sortAction">Urutkan: Terbaru</button>
-            <button id="importAction">Impor Catatan</button><button id="homeDownloadAction">Unduh Catatan</button><button id="homeVaultAction">Pindahkan ke Privasi</button><button id="showTrashAction">Tempat Sampah</button><button id="deleteAllAction" class="danger">Hapus</button>
+            <button id="importAction">Impor Catatan</button><button id="homeDownloadAction">Unduh Catatan</button><button id="showTrashAction">Tempat Sampah</button><button id="deleteAllAction" class="danger">Hapus</button>
           </nav>
-          <div hidden><button id="vaultAction" type="button">Privasi / Vault</button></div>
         </div>
         <button id="searchAction" type="button" hidden>Cari</button>
       </header>
@@ -100,7 +97,7 @@
           <button id="editorPinButton" class="header-shortcut pin" type="button" aria-label="Sematkan" aria-pressed="false" title="Sematkan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg></button>
           <button id="editorAttachButton" class="header-shortcut" type="button" aria-label="Tambah media" title="Tambah media">＋</button>
           <button id="editorMenuButton" class="icon-btn" aria-label="Menu catatan" aria-expanded="false">⋮</button>
-          <nav id="editorMenu" class="editor-menu" hidden><button id="downloadCurrentButton">Unduh Catatan</button><button id="moveVaultAction">Pindahkan ke Privasi</button><button id="deleteButton" class="danger">Hapus</button></nav>
+          <nav id="editorMenu" class="editor-menu" hidden><button id="downloadCurrentButton">Unduh Catatan</button><button id="deleteButton" class="danger">Hapus</button></nav>
           <div hidden><button id="undoAction" type="button">Urungkan</button><button id="redoAction" type="button">Ulangi</button><button id="attachMediaButton" type="button">Tambah Media</button></div>
         </div>
       </div>
