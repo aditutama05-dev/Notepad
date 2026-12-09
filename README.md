@@ -1,77 +1,71 @@
 # Notepad
 
-A lightweight, offline-first notes app for the web and Android. The application uses a dark interface and stores notes and attachments locally on the device.
+Notepad adalah aplikasi catatan offline-first untuk website dan Android. Catatan serta lampiran disimpan secara lokal di perangkat.
 
-- **Web app:** https://aditutama05-dev.github.io/Notepad/
-- **Android APK:** download the latest `.apk` from [GitHub Releases](https://github.com/aditutama05-dev/Notepad/releases/latest).
-- **Latest published Android release:** `v1.0.1` — larger mobile controls and corrected Android Back navigation.
-- **Next release:** persistent release signing, stricter script policy, Android backup/network hardening, and automated security checks. The signed release is published after the two repository signing secrets are configured.
-- **Source code:** this repository.
+## Akses aplikasi
 
-## Download and install on Android
+- Website: https://aditutama05-dev.github.io/Notepad/
+- APK Android: https://github.com/aditutama05-dev/Notepad/releases
+- Kode sumber: repository ini.
 
-1. Open the [latest Notepad release](https://github.com/aditutama05-dev/Notepad/releases/latest).
-2. Download the file named `Notepad-<version>-android.apk`.
-3. Open the downloaded APK on your Android device.
-4. If Android asks, allow installation from this source, then confirm installation.
+## Fitur
 
-The currently published `v1.0.1` APK is debug-signed. The next production release (`v1.0.2`) uses a persistent release key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets before starting that release; the workflow stops rather than publishing a temporary debug-signed APK if signing secrets are missing. Until a signed release is published, Android may require uninstalling the old APK before installing a differently signed build. **Uninstalling the app can delete its locally stored notes and attachments. Export important notes before uninstalling.**
+- Membuat, mengedit, mencari, mengurutkan, menyematkan, dan menyimpan catatan otomatis.
+- Mengelola folder: membuat, membuka, mengganti nama, mengubah ikon/warna, dan menghapus folder tanpa menghapus catatannya.
+- Keranjang Sampah dengan pemulihan dan penghapusan permanen.
+- Memilih beberapa catatan dengan tekan lama untuk menghapus atau mengunduh.
+- Cadangan lengkap seluruh catatan, termasuk catatan di Keranjang Sampah, lampiran, dan metadata folder.
+- Memulihkan cadangan JSON Notepad atau mengimpor file TXT, Markdown, HTML, PDF, DOCX, dan file lainnya.
+- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pratinjau dan pemutaran mengikuti dukungan browser/perangkat.
+- Ekspor catatan ke TXT, Markdown, HTML, atau JSON. Ekspor JSON menyertakan data lampiran.
+- Undo/redo, statistik penulisan, mode fokus, pengaturan ukuran teks, dan PWA dengan shell offline.
+- APK Android menggunakan Capacitor.
 
-## Features
+## Cadangkan dan pulihkan data
 
-- Create, edit, search, sort, and automatically save notes.
-- Pin notes with a filled, highlighted pin indicator.
-- Organize notes in folders. Removing a folder does not silently delete its notes.
-- Trash with per-note restore and permanent deletion.
-- Select multiple notes by long-pressing a card (800 ms) or using the home menu. Selected notes can be deleted or downloaded.
-- Undo/redo and writing statistics.
-- Attach images, audio, video, PDFs, documents, and other files. Attachment selection, preview, playback, replacement, ordering, deletion, and download depend on browser and device support.
-- Export one or multiple notes as TXT, Markdown, HTML, or JSON. JSON exports include attachments.
-- Import text, Markdown, HTML, JSON, PDF, DOCX, and other files. Unsupported document formats are retained as attachments.
-- Installable PWA with a basic offline application shell.
-- Android package built from the same web application using Capacitor.
+1. Buka menu tiga titik di beranda.
+2. Pilih **Cadangkan Semua Data** untuk mengunduh file `notepad-backup.json`.
+3. Simpan file cadangan di lokasi aman.
+4. Untuk memulihkan, buka menu lalu pilih **Impor / Pulihkan Cadangan** dan pilih file JSON cadangan Notepad.
+5. Saat diminta, pilih apakah catatan dengan ID yang sama akan diperbarui atau data akan digabung sebagai salinan baru.
 
-## Storage and privacy
+Cadangan memuat catatan aktif dan yang berada di Keranjang Sampah, lampiran, serta metadata folder. Jangan menghapus data aplikasi/browser sebelum memastikan cadangan berhasil dibuat dan dapat dibaca.
 
-Regular notes and attachments are stored locally in IndexedDB in the browser profile or Android app sandbox. The application does not upload note contents to a server or synchronize them between devices.
+## Penyimpanan dan privasi
 
-Browser storage and Android app storage are separate. Notes created in the web app do not automatically appear in the APK, and vice versa. Clearing browser/site data, uninstalling the Android app, or changing devices can make local data unavailable. Export important notes before clearing data or uninstalling.
+Catatan dan lampiran disimpan di IndexedDB pada profil browser atau sandbox aplikasi Android. Isi catatan tidak diunggah ke server dan tidak disinkronkan otomatis antarperangkat.
 
-Notes and attachments stay in local device storage.
+Penyimpanan website dan APK terpisah. Catatan dari website tidak otomatis muncul di APK, begitu pula sebaliknya. Menghapus data situs, menghapus data aplikasi, atau menghapus instalasi APK dapat membuat data lokal tidak tersedia. Buat dan simpan cadangan terlebih dahulu sebelum melakukan tindakan tersebut.
 
-Camera access, recording, document previews, and media playback depend on Android permissions and WebView/browser support. The web app also applies a restrictive Content Security Policy and a no-referrer policy. See [SECURITY.md](SECURITY.md) for the security model and its limitations.
+Fitur Privacy, Private Space, dan Vault tidak disertakan.
 
-## Android APK releases
+## Instalasi Android
 
-The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
+1. Buka halaman GitHub Releases.
+2. Unduh APK yang tersedia.
+3. Buka file APK di perangkat Android dan ikuti konfirmasi instalasi.
+4. Jika Android meminta izin instalasi dari sumber tersebut, aktifkan izin untuk aplikasi yang digunakan membuka APK.
 
-- APK releases are published on the [GitHub Releases page](https://github.com/aditutama05-dev/Notepad/releases).
-- To create a release, run **Actions → Build Android APK and publish release → Run workflow** and enter a version tag such as `v1.0.0`.
-- Pushing a version tag matching `v*` also starts the APK build and release workflow.
-- The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
+Status APK dan ketersediaan rilis mengikuti halaman Releases. Proses Android signing belum menjadi bagian dari tahap finalisasi ini.
 
-The next Android release removes the Private Space feature and includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The Android workflow now pins its Capacitor build dependencies, runs an npm vulnerability audit, disables Android automatic app backups and cleartext network traffic, and verifies the APK signature before publishing. Production releases use a persistent private signing key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets. Never publish the keystore or its password in this repository.
+## Pengujian
 
-## Testing
+GitHub Actions memvalidasi struktur HTML, referensi elemen, sintaks JavaScript, manifest, file PWA, serta pengujian browser pada ukuran layar ponsel dan desktop. Pengujian otomatis tidak menggantikan uji fisik pada berbagai perangkat dan versi Android.
 
-GitHub Actions validates the HTML structure, embedded JavaScript, manifest, and PWA files, then runs Playwright browser regression tests on mobile and desktop viewports. Tests cover note creation and autosave, Android Back handling in the editor, mobile header sizing, selection mode, long-press cancellation with browser Back, horizontal card gesture support, Trash navigation, import/export paths, attachment picker behavior, and offline PWA loading.
+## Menjalankan secara lokal
 
-Automated browser tests do not replace physical-device testing on different Android versions and manufacturers.
-
-## Run locally
-
-Serve the repository with any static HTTP server. For example:
+Jalankan server HTTP statis dari direktori repository:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. Some browser APIs, including service workers and Web Crypto, require HTTPS or localhost.
+Buka `http://localhost:8000`. Service worker dan beberapa API browser memerlukan HTTPS atau localhost.
 
-## Deploy the website
+## Deployment website
 
-The `.github/workflows/pages.yml` workflow validates and deploys the website to GitHub Pages after pushes to the `main` branch. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+Workflow GitHub Actions memvalidasi dan menerbitkan website ke GitHub Pages setelah perubahan pada branch `main`. Sumber deployment harus diatur ke **GitHub Actions** pada pengaturan Pages repository.
 
-## License
+## Lisensi
 
-MIT. See [LICENSE](LICENSE).
+MIT. Lihat file [LICENSE](LICENSE).
