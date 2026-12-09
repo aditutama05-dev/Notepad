@@ -50,7 +50,7 @@ The Android wrapper uses Capacitor with application ID `com.aditutama.notepad`.
 - Pushing a version tag matching `v*` also starts the APK build and release workflow.
 - The workflow packages the web app, generates the Android project, builds an installable APK, and attaches it to the GitHub Release.
 
-The `v1.0.1` APK includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The Android workflow now pins its Capacitor build dependencies, runs an npm vulnerability audit, disables Android automatic app backups and cleartext network traffic, and verifies the APK signature before publishing. Production releases use a persistent private signing key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets. Never publish the keystore or its password in this repository.
+The next Android release removes the Private Space feature and includes larger mobile headers, icons, touch targets, and improved Android Back handling for the note editor and folder dialogs. The Android workflow now pins its Capacitor build dependencies, runs an npm vulnerability audit, disables Android automatic app backups and cleartext network traffic, and verifies the APK signature before publishing. Production releases use a persistent private signing key. Follow [SIGNING-SETUP.md](SIGNING-SETUP.md) to add the two encrypted repository secrets. Never publish the keystore or its password in this repository.
 
 ## Testing
 
