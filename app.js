@@ -150,17 +150,17 @@
           }
           continue;
         }
-        let title=file.name.replace(/\\.(txt|md|markdown|html?|csv|rtf)$/i,'');
+        let title=file.name.replace(/\.(txt|md|markdown|html?|csv|rtf)$/i,'');
         let body=raw;
         if(ext==='html'||ext==='htm'){
           const doc=new DOMParser().parseFromString(raw,'text/html');
           title=doc.querySelector('title')?.textContent?.trim()||title;
           body=doc.body?.innerText||doc.body?.textContent||raw;
-        }else if(ext==='md'){
-          const heading=raw.match(/^#\\s+(.+)$/m);
-          if(heading){title=heading[1].trim();body=raw.replace(/^#\\s+.+(?:\\r?\\n)?/m,'').trim()}
+        }else if(ext==='md'||ext==='markdown'){
+          const heading=raw.match(/^#\s+(.+)$/m);
+          if(heading){title=heading[1].trim();body=raw.replace(/^#\s+.+(?:\r?\n)?/m,'').trim()}
         }else if(ext==='rtf'){
-          body=raw.replace(/\\\\'[0-9a-f]{2}/gi,' ').replace(/\\\\par[d]?\\b/g,'\\n').replace(/\\\\[a-z]+-?\\d* ?/gi,'').replace(/[{}]/g,'').trim();
+          body=raw.replace(/\\'[0-9a-f]{2}/gi,' ').replace(/\\par[d]?\b/g,'\n').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'').trim();
         }
         imported.push({id:crypto.randomUUID(),title,body,createdAt:now,updatedAt:now});
       }
