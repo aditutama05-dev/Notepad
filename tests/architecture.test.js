@@ -25,7 +25,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(importPicker, /\.pdf/);
   assert.match(importPicker, /\.docx?/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v32/);
+  assert.match(serviceWorker, /notepad-shell-v33/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js', 'src\/core\/preferences.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
@@ -35,6 +35,8 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   const attachmentRenderer = await read('src/features/attachments/render.js');
   assert.doesNotMatch(attachmentRenderer, /document\\.write/);
   assert.match(attachmentRenderer, /noopener,noreferrer/);
+  assert.match(attachmentRenderer, /renderAttachments\.dispose/);
+  assert.match(app, /renderAttachments\.dispose\(\)/);
   assert.match(app, /createDialogController/);
   assert.match(app, /createNoteListRenderer/);
   assert.match(app, /createAutosaveController/);
