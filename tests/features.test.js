@@ -6,6 +6,7 @@ import { createAttachmentRecord, updateNoteAttachments } from '../src/features/a
 import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
 import { createNoteDownloader } from '../src/features/import-export/download.js';
+import { createNoteImporter } from '../src/features/import-export/importer.js';
 import { createDatabase } from '../src/database/indexeddb.js';
 import { createPreferenceStore } from '../src/core/preferences.js';
 import 'fake-indexeddb/auto';
@@ -143,6 +144,33 @@ test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields
   } finally {
     database.close();
   }
+});
+
+test('note importer stores text notes and PDF/Office documents as attachments', async () => {
+  const stored = [];
+  const messages = [];
+  let sequence = 0;
+  const importer = createNoteImporter({
+    parseImportFile,
+    putNotesBatch: async notes => stored.push(...notes),
+    showToast: message => messages.push(message),
+    makeId: () => 'import-' + (++sequence),
+    now: () => 123
+  });
+  const pdf = { name: 'scan.pdf', size: 12, type: 'application/pdf' };
+  const word = { name: 'letter.docx', size: 8, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  const count = await importer.importFiles([file('plain.txt', 'Plain note'), pdf, word]);
+  assert.equal(count, 3);
+  assert.equal(stored.length, 3);
+  assert.equal(stored[0].body, 'Plain note');
+  assert.equal(stored[1].attachments[0].blob, pdf);
+  assert.equal(stored[2].attachments[0].blob, word);
+  assert.equal(messages.at(-1), '3 catatan berhasil diimpor');
+
+  const tooLarge = await importer.importFiles([{ name: 'huge.txt', size: 120 * 1024 * 1024 + 1, text: async () => 'x' }]);
+  assert.equal(tooLarge, 0);
+  assert.equal(stored.length, 3);
+  assert.match(messages.at(-1), /Impor gagal/);
 });
 
 test('note downloader creates safe filenames, downloads supported formats and revokes object URLs', async () => {
