@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('database module preserves the established user database and schema', async () => {
+  const source = await read('src/database/indexeddb.js');
+  assert.match(source, /DB_NAME\s*=\s*'notepad-alpha'/);
+  assert.match(source, /STORE\s*=\s*'notes'/);
+  assert.match(source, /indexedDB\.open\(DB_NAME,\s*2\)/);
+  assert.match(source, /keyPath:\s*'id'/);
+  for (const operation of ['allNotes', 'getNote', 'putNote', 'deleteNote', 'putNotesBatch']) {
+    assert.match(source, new RegExp(operation + ':'));
+  }
+});
+
+test('website entry point uses local ES modules and keeps PWA resources', async () => {
+  const html = await read('index.html');
+  assert.match(html, /type="module" src="\.\/app\.js"/);
+  assert.match(html, /\.\/styles\.css/);
+  assert.match(html, /\.\/manifest\.webmanifest/);
+  const app = await read('app.js');
+  assert.match(app, /\.\/src\/database\/indexeddb\.js/);
+  assert.match(app, /\.\/src\/core\/viewport\.js/);
+});
+
+test('Android packaging and signing files are not part of the website', async () => {
+  const packageJson = JSON.parse(await read('package.json'));
+  assert.equal(packageJson.type, 'module');
+  assert.equal(packageJson.dependencies, undefined);
+  assert.equal(packageJson.devDependencies, undefined);
+  for (const path of ['capacitor.config.json', 'SIGNING-SETUP.md', 'android-release.yml', 'scripts/android-back.js']) {
+    await assert.rejects(read(path));
+  }
+});

@@ -24,16 +24,17 @@ jobs:
       - name: Verify website entry point
         run: test -s index.html
 
-      - name: Validate embedded JavaScript syntax
+      - name: Validate JavaScript modules and CSP
         run: |
+          node --check app.js
+          node --check src/database/indexeddb.js
+          node --check src/core/viewport.js
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const app = fs.readFileSync('app.js', 'utf8');
-          if (!html.includes('<script src="./app.js" defer></script>')) throw new Error('External application bundle is not linked');
+          if (!html.includes('<script type="module" src="./app.js"></script>')) throw new Error('Module entry point is not linked');
           if (!html.includes("script-src 'self'")) throw new Error('Restrictive script CSP is missing');
-          new Function(app);
-          console.log('External application JavaScript syntax and CSP are valid.');
+          console.log('ES modules and CSP are valid.');
           NODE
 
       - name: Validate page structure and local app references
@@ -62,6 +63,9 @@ jobs:
           npm audit --audit-level=high
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install chromium --only-shell
+
+      - name: Run architecture and compatibility tests
+        run: npm test
 
       - name: Run mobile and desktop browser regression tests
         run: node tests/e2e.cjs
