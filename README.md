@@ -31,7 +31,7 @@ Jangan hapus data situs/browser jika ingin mempertahankan catatan lokal.
 - `src/features/editor/`: autosave berurutan, pemulihan kegagalan simpan, dan riwayat undo/redo.
 - `src/features/trash/`: pemulihan catatan terhapus.
 - `src/features/attachments/`: pembentukan data, pembaruan aman, rendering media, dan pengelolaan URL Blob.
-- `src/features/import-export/`: parsing impor dan serialisasi ekspor.
+- `src/features/import-export/`: orkestrasi impor, parsing format catatan, pengunduhan, dan serialisasi ekspor.
 - `src/ui/`: dialog konfirmasi dan input.
 - `styles.css`: stylesheet aplikasi.
 - `tests/`: pengujian modul, database, kompatibilitas, dan browser mobile/desktop.
