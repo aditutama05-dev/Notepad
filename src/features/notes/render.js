@@ -149,7 +149,7 @@ export function createNoteListRenderer(options) {
     card.addEventListener('pointermove', event => {
       if (Math.abs(event.clientX - startX) > 10 || Math.abs(event.clientY - startY) > 10) cancelLongPress();
     });
-    card.addEventListener('click', () => {
+    const activateCard = () => {
       if (held) {
         held = false;
         return;
@@ -161,6 +161,12 @@ export function createNoteListRenderer(options) {
       } else if (!trash) {
         openEditor(note.id);
       }
+    };
+    card.addEventListener('click', activateCard);
+    card.addEventListener('keydown', event => {
+      if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      activateCard();
     });
 
     return card;
