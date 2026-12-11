@@ -1,0 +1,54 @@
+const DB_NAME = 'notepad-alpha';
+const STORE = 'notes';
+
+export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
+  let connection = null;
+  const open = () => new Promise((resolve, reject) => {
+    if (!('indexedDB' in globalThis)) return reject(new Error('IndexedDB is unavailable'));
+    const request = indexedDB.open(DB_NAME, 2);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE)) {
+        const store = database.createObjectStore(STORE, { keyPath: 'id' });
+        store.createIndex('updatedAt', 'updatedAt');
+      }
+    };
+    request.onsuccess = () => {
+      connection = request.result;
+      connection.onversionchange = () => connection.close();
+      resolve(connection);
+    };
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Database upgrade is blocked by another open tab'));
+  });
+  const run = (mode, action) => new Promise((resolve, reject) => {
+    if (!connection) return reject(new Error('Database is not open'));
+    let result;
+    let settled = false;
+    const tx = connection.transaction(STORE, mode);
+    const request = action(tx.objectStore(STORE));
+    request.onsuccess = () => { result = request.result; };
+    request.onerror = () => {
+      if (request.error?.name === 'QuotaExceededError') onQuotaExceeded();
+    };
+    tx.oncomplete = () => { settled = true; resolve(result); };
+    tx.onerror = () => { if (!settled) reject(tx.error || request.error); };
+    tx.onabort = () => { if (!settled) reject(tx.error || request.error || new Error('Database transaction aborted')); };
+  });
+  return {
+    open,
+    allNotes: () => run('readonly', store => store.getAll()),
+    getNote: id => run('readonly', store => store.get(id)),
+    putNote: note => run('readwrite', store => store.put(note)),
+    deleteNote: id => run('readwrite', store => store.delete(id)),
+    putNotesBatch: items => new Promise((resolve, reject) => {
+      if (!connection) return reject(new Error('Database is not open'));
+      const tx = connection.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      for (const item of items) store.put(item);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
+    })
+  };
+}

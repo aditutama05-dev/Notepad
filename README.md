@@ -1,59 +1,48 @@
 # Notepad
 
-Notepad adalah aplikasi catatan offline-first untuk website dan Android. Catatan serta lampiran disimpan secara lokal di perangkat.
+Notepad adalah aplikasi catatan offline-first berbasis website dan PWA. Catatan serta lampiran disimpan secara lokal di browser.
 
-## Akses aplikasi
+## Akses
 
-- Website: https://aditutama05-dev.github.io/Notepad/
-- APK Android: https://github.com/aditutama05-dev/Notepad/releases
-- Kode sumber: repository ini.
+Website: https://aditutama05-dev.github.io/Notepad/
 
 ## Fitur
 
 - Membuat, mengedit, mencari, mengurutkan, menyematkan, dan menyimpan catatan otomatis.
 - Keranjang Sampah dengan pemulihan dan penghapusan permanen.
-- Memilih beberapa catatan dengan tekan lama untuk menghapus atau mengunduh.
-- Mengimpor catatan dari beberapa file sekaligus: TXT, Markdown, HTML, CSV, RTF, dan JSON. PDF/DOC/DOCX disimpan sebagai lampiran catatan.
-- Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pratinjau dan pemutaran mengikuti dukungan browser/perangkat.
-- Ekspor catatan ke TXT, Markdown, HTML, atau JSON. Ekspor JSON menyertakan data lampiran.
-- Undo/redo, statistik penulisan, mode fokus, pengaturan ukuran teks, dan PWA dengan shell offline.
-- APK Android menggunakan Capacitor.
+- Import Catatan dari TXT, Markdown, HTML, CSV, RTF, dan JSON. PDF/DOC/DOCX disimpan sebagai lampiran.
+- Lampiran gambar, audio, video, PDF, dokumen, dan file lain.
+- Ekspor TXT, Markdown, HTML, dan JSON.
+- Undo/redo, statistik penulisan, mode fokus, pengaturan teks, serta PWA offline.
 
-## Penyimpanan dan privasi
+## Penyimpanan
 
-Catatan dan lampiran disimpan di IndexedDB pada profil browser atau sandbox aplikasi Android. Isi catatan tidak diunggah ke server dan tidak disinkronkan otomatis antarperangkat.
+Aplikasi mempertahankan database IndexedDB `notepad-alpha`, object store `notes`, dan versi skema `2`. Pembaruan kode tidak menginisialisasi ulang atau mengganti database pengguna. Catatan website tersimpan di profil browser yang digunakan dan tidak otomatis tersinkron antarperangkat.
 
-Penyimpanan website dan APK terpisah. Catatan dari website tidak otomatis muncul di APK, begitu pula sebaliknya. Menghapus data situs, menghapus data aplikasi, atau menghapus instalasi APK dapat membuat data lokal tidak tersedia. Buat dan simpan cadangan terlebih dahulu sebelum melakukan tindakan tersebut.
+Jangan hapus data situs/browser jika ingin mempertahankan catatan lokal.
 
-Fitur Privacy, Private Space, dan Vault tidak disertakan.
+## Arsitektur
 
-## Instalasi Android
+- `app.js`: entry point dan pengikatan interaksi aplikasi.
+- `src/database/`: akses IndexedDB dengan skema kompatibel.
+- `src/core/`: perilaku inti lintas layar.
+- `styles.css`: stylesheet aplikasi.
+- `tests/`: pengujian otomatis.
 
-1. Buka halaman GitHub Releases.
-2. Unduh APK yang tersedia.
-3. Buka file APK di perangkat Android dan ikuti konfirmasi instalasi.
-4. Jika Android meminta izin instalasi dari sumber tersebut, aktifkan izin untuk aplikasi yang digunakan membuka APK.
+## Pengembangan lokal
 
-Status APK dan ketersediaan rilis mengikuti halaman Releases. Proses Android signing belum menjadi bagian dari tahap finalisasi ini.
-
-## Pengujian
-
-GitHub Actions memvalidasi struktur HTML, referensi elemen, sintaks JavaScript, manifest, file PWA, serta pengujian browser pada ukuran layar ponsel dan desktop. Pengujian otomatis tidak menggantikan uji fisik pada berbagai perangkat dan versi Android.
-
-## Menjalankan secara lokal
-
-Jalankan server HTTP statis dari direktori repository:
+Jalankan server HTTP statis:
 
 ```bash
 python -m http.server 8000
 ```
 
-Buka `http://localhost:8000`. Service worker dan beberapa API browser memerlukan HTTPS atau localhost.
+Buka `http://localhost:8000`.
 
-## Deployment website
+## PWA dan deployment
 
-Workflow GitHub Actions memvalidasi dan menerbitkan website ke GitHub Pages setelah perubahan pada branch `main`. Sumber deployment harus diatur ke **GitHub Actions** pada pengaturan Pages repository.
+Service Worker mempertahankan shell offline dan memperbarui cache aplikasi ketika versi baru tersedia. GitHub Actions memvalidasi kode dan menjalankan pengujian sebelum GitHub Pages dideploy.
 
 ## Lisensi
 
-MIT. Lihat file [LICENSE](LICENSE).
+MIT. Lihat `LICENSE`.
