@@ -2,6 +2,7 @@ import { createDatabase } from './src/database/indexeddb.js';
 import { resetViewportZoom } from './src/core/viewport.js';
 import { createPreferenceStore } from './src/core/preferences.js';
 import { parseImportFile, serializeNote } from './src/features/import-export/serialization.js';
+import { createNoteDownloader } from './src/features/import-export/download.js';
 import { selectVisibleNotes } from './src/features/notes/collection.js';
 import { createAttachmentRecord, updateNoteAttachments } from './src/features/attachments/attachments.js';
 import { createAttachmentRenderer } from './src/features/attachments/render.js';
@@ -39,6 +40,7 @@ import { createAutosaveController } from './src/features/editor/autosave.js';
   const database = createDatabase({onQuotaExceeded:()=>showToast('Penyimpanan hampir penuh. Hapus lampiran yang tidak diperlukan.')});
   const {allNotes,getNote,putNote,deleteNote,putNotesBatch,deleteNotesBatch} = database;
   const showToast=msg=>{const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2200)};
+  const {downloadNotes}=createNoteDownloader({getNote,serializeNote,askText,showToast});
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const renderList=createNoteListRenderer({allNotes,selectVisibleNotes,notesList,emptyState,$,selectedIds,dateText,putNote,restoreTrashedNote,showToast,askConfirm,deleteNote,renderDeleteBar:()=>renderDeleteBar(),openEditor:id=>openEditor(id),getListFilter:()=>listFilter,getSortNewest:()=>sortNewest,isDeleteMode:()=>deleteMode,setDeleteMode:value=>{deleteMode=value},setSelectionAction:value=>{selectionAction=value}});
   const escapeHtml=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
@@ -52,19 +54,6 @@ import { createAutosaveController } from './src/features/editor/autosave.js';
   function applySnapshot(snapshot){const pair=JSON.parse(snapshot);titleInput.value=pair[0];bodyInput.value=pair[1];editorHistory.setCurrentSnapshot(snapshot);updateLiveStats();scheduleSave()}
   function undo(){const snapshot=editorHistory.undo(titleInput.value,bodyInput.value);if(!snapshot){showToast('Tidak ada perubahan untuk diurungkan');return}applySnapshot(snapshot)}
   function redo(){const snapshot=editorHistory.redo(titleInput.value,bodyInput.value);if(!snapshot){showToast('Tidak ada perubahan untuk diulangi');return}applySnapshot(snapshot)}
-  async function downloadNotes(ids){
-    const choice=((await askText('Unduh Catatan','Pilih format: TXT, MD, HTML, atau JSON','TXT'))||'').trim().toLowerCase();
-    if(!['txt','md','html','json'].includes(choice)){if(choice)showToast('Format tidak tersedia');return false}
-    for(const id of ids){
-      const note=await getNote(id);if(!note)continue;
-      const exported=await serializeNote(note,choice);
-      const anchor=document.createElement('a'),url=URL.createObjectURL(new Blob([exported.data],{type:exported.mime}));
-      anchor.href=url;anchor.download=(note.title||'catatan').replace(/[\\/:*?"<>|]/g,'_')+'.'+exported.extension;
-      anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-      await new Promise(resolve=>setTimeout(resolve,250));
-    }
-    showToast(ids.length+' catatan diunduh');return true;
-  }
   async function downloadOneNote(){const id=currentId;if(!id||!await ensureSaved())return;const ok=await downloadNotes([id]);if(ok)$('editorMenu').hidden=true}
   async function recordAudio(){
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showToast('Perekaman audio tidak didukung browser ini');return}
