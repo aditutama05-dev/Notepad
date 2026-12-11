@@ -84,7 +84,7 @@ import { createAutosaveController } from './src/features/editor/autosave.js';
     cancel.onclick=()=>{canceled=true;if(recorder.state!=='inactive')recorder.stop();else{stream.getTracks().forEach(track=>track.stop());$('featureDialog').hidden=true}};
   }
   async function addMediaFiles(files){if(!currentId||!files.length)return;try{if(!await ensureSaved())throw new Error('Pending note changes could not be saved');const id=currentId;const n=await getNote(id);if(!n)return;const attachments=[...(n.attachments||[])];for(const file of files){attachments.push(createAttachmentRecord(file))}const updated=updateNoteAttachments(n,attachments,{title:titleInput.value,body:bodyInput.value});await putNote(updated);if(currentId===id)renderAttachments(attachments);showToast(files.length+' media ditambahkan')}catch(e){showToast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Hapus lampiran atau buat cadangan.':'Media gagal disimpan')}}
-  const renderAttachments=createAttachmentRenderer({$,getNote,putNote,getCurrentId:()=>currentId,selectedAttachmentIds,getAttachmentSelectMode:()=>attachmentSelectMode,setAttachmentSelectMode:value=>{attachmentSelectMode=value}});
+  const renderAttachments=createAttachmentRenderer({$,getNote,putNote,getCurrentId:()=>currentId,selectedAttachmentIds,getAttachmentSelectMode:()=>attachmentSelectMode,setAttachmentSelectMode:value=>{attachmentSelectMode=value},ensureSaved:()=>ensureSaved(),getEditorValues:()=>({title:titleInput.value,body:bodyInput.value}),showToast});
   const deletingIds=new Set();
   const autosave=createAutosaveController({
     getCurrentId:()=>currentId,
