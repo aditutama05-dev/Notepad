@@ -3,6 +3,7 @@ import { resetViewportZoom } from './src/core/viewport.js';
 import { createPreferenceStore } from './src/core/preferences.js';
 import { parseImportFile, serializeNote } from './src/features/import-export/serialization.js';
 import { createNoteDownloader } from './src/features/import-export/download.js';
+import { createNoteImporter } from './src/features/import-export/importer.js';
 import { selectVisibleNotes } from './src/features/notes/collection.js';
 import { createAttachmentRecord, updateNoteAttachments } from './src/features/attachments/attachments.js';
 import { createAttachmentRenderer } from './src/features/attachments/render.js';
@@ -40,6 +41,7 @@ import { createAutosaveController } from './src/features/editor/autosave.js';
   const database = createDatabase({onQuotaExceeded:()=>showToast('Penyimpanan hampir penuh. Hapus lampiran yang tidak diperlukan.')});
   const {allNotes,getNote,putNote,deleteNote,putNotesBatch,deleteNotesBatch} = database;
   const showToast=msg=>{const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2200)};
+  const {importFiles}=createNoteImporter({parseImportFile,putNotesBatch,showToast});
   const {downloadNotes}=createNoteDownloader({getNote,serializeNote,askText,showToast});
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const renderList=createNoteListRenderer({allNotes,selectVisibleNotes,notesList,emptyState,$,selectedIds,dateText,putNote,restoreTrashedNote,showToast,askConfirm,deleteNote,renderDeleteBar:()=>renderDeleteBar(),openEditor:id=>openEditor(id),getListFilter:()=>listFilter,getSortNewest:()=>sortNewest,isDeleteMode:()=>deleteMode,setDeleteMode:value=>{deleteMode=value},setSelectionAction:value=>{selectionAction=value}});
@@ -116,26 +118,12 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
   $('importAction').addEventListener('click',()=>{$('menu').hidden=true;$('importFile').click()});
   $('importFile').addEventListener('change',async e=>{
-    const files=[...(e.target.files||[])];if(!files.length)return;
-    try{
-      const imported=[];
-      for(const file of files){
-        if(file.size>120*1024*1024)throw new Error('file too large');
-        const ext=(file.name.split('.').pop()||'').toLowerCase();
-        const now=Date.now();
-        if(['pdf','doc','docx'].includes(ext)){
-          imported.push({id:crypto.randomUUID(),title:file.name,body:'',createdAt:now,updatedAt:now,attachments:[createAttachmentRecord(file,()=>crypto.randomUUID(),now)]});
-          continue;
-        }
-        imported.push(...await parseImportFile(file,{makeId:()=>crypto.randomUUID(),now}));
-      }
-      if(!imported.length)throw new Error('no notes found');
-      await putNotesBatch(imported);
-      showToast(imported.length+' catatan berhasil diimpor');
-      listFilter='active';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;
-      renderList();
-    }catch(err){console.error('Import failed',err);showToast('Impor gagal: format file tidak didukung atau isinya tidak valid')}
-    finally{e.target.value=''}
+    try {
+      const count=await importFiles([...e.target.files||[]]);
+      if(count){listFilter='active';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;renderList()}
+    } finally {
+      e.target.value='';
+    }
   });
   $('showTrashAction').addEventListener('click',()=>{history.pushState({notepadLayer:'trash'},'',location.pathname+location.search);resetViewportZoom();listFilter='trash';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;$('menu').hidden=true;renderList()});
   $('deleteAllAction').addEventListener('click',()=>{beginSelectionAction('delete')});
