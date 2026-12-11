@@ -26,7 +26,8 @@ test('search and collection filter preserve pinned-first and date sorting', () =
 
 test('attachment updates preserve the latest editor text and all note metadata', () => {
   const blob = new Blob(['file'], { type: 'text/plain' });
-  const attachment = createAttachmentRecord({ name: 'note.txt', type: blob.type, blob }, () => 'att-1', 9);
+  Object.defineProperty(blob, 'name', { value: 'note.txt' });
+  const attachment = createAttachmentRecord(blob, () => 'att-1', 9);
   const original = { id: 'note-1', title: 'Old title', body: 'Old body', pinned: true, archived: false, createdAt: 1, customLegacyField: 'preserve' };
   const updated = updateNoteAttachments(original, [attachment], { title: 'Live title', body: 'Latest unsaved text' }, 20);
   assert.equal(updated.title, 'Live title');
