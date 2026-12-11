@@ -3,7 +3,11 @@ const STORE = 'notes';
 
 export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
   let connection = null;
-  const open = () => new Promise((resolve, reject) => {
+  let opening = null;
+  const open = () => {
+    if (connection) return Promise.resolve(connection);
+    if (opening) return opening;
+    opening = new Promise((resolve, reject) => {
     if (!('indexedDB' in globalThis)) return reject(new Error('IndexedDB is unavailable'));
     const request = indexedDB.open(DB_NAME, 2);
     request.onupgradeneeded = () => {
@@ -14,13 +18,19 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
       }
     };
     request.onsuccess = () => {
-      connection = request.result;
-      connection.onversionchange = () => connection.close();
-      resolve(connection);
+      const opened = request.result;
+      connection = opened;
+      opened.onversionchange = () => {
+        opened.close();
+        if (connection === opened) connection = null;
+      };
+      resolve(opened);
     };
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Database upgrade is blocked by another open tab'));
-  });
+    }).finally(() => { opening = null; });
+    return opening;
+  };
   const run = (mode, action) => new Promise((resolve, reject) => {
     if (!connection) return reject(new Error('Database is not open'));
     let result;
