@@ -60,5 +60,13 @@ export function createAttachmentRenderer({ $, getNote, putNote, getCurrentId, se
     });
   }
 
+  renderAttachments.dispose = () => {
+    for (const url of attachmentUrls) URL.revokeObjectURL(url);
+    attachmentUrls.clear();
+    $('attachments').replaceChildren();
+    selectedAttachmentIds.clear();
+    setAttachmentSelectMode(false);
+  };
+
   return renderAttachments;
 }
