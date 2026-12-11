@@ -63,6 +63,16 @@ test('JSON attachment data URLs round-trip without fetch or external network acc
   assert.equal(await imported[0].attachments[0].blob.text(), 'local data');
 });
 
+test('IndexedDB open is shared across concurrent callers and can reopen after close', async () => {
+  const database = createDatabase();
+  const [first, second] = await Promise.all([database.open(), database.open()]);
+  assert.equal(first, second);
+  database.close();
+  const reopened = await database.open();
+  assert.notEqual(reopened, first);
+  database.close();
+});
+
 test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields', async () => {
   const database = createDatabase();
   try {
