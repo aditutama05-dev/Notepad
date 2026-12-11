@@ -28,6 +28,9 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /\.\/src\/core\/viewport\.js/);
   assert.match(app, /\.\/src\/core\/preferences\.js/);
   await read('src/ui/dialogs.js');
+  const attachmentRenderer = await read('src/features/attachments/render.js');
+  assert.doesNotMatch(attachmentRenderer, /document\\.write/);
+  assert.match(attachmentRenderer, /noopener,noreferrer/);
   assert.match(app, /createDialogController/);
   assert.match(app, /createNoteListRenderer/);
   assert.match(app, /createAutosaveController/);
