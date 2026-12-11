@@ -20,8 +20,11 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(html, /type="module" src="\.\/app\.js"/);
   assert.match(html, /\.\/styles\.css/);
   assert.match(html, /\.\/manifest\.webmanifest/);
+  const importPicker = html.match(/<input id="importFile"[^>]+>/)?.[0] || '';
+  assert.ok(importPicker.includes('.json') && importPicker.includes('.rtf') && importPicker.includes('.csv'));
+  assert.doesNotMatch(importPicker, /\.pdf|\.docx?/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v28/);
+  assert.match(serviceWorker, /notepad-shell-v29/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js', 'src\/core\/preferences.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
