@@ -32,6 +32,7 @@ jobs:
           find src -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
           node <<'NODE'
           const fs = require('node:fs');
+          const path = require('node:path');
           const html = fs.readFileSync('index.html', 'utf8');
           if (!html.includes('<script type="module" src="./app.js"></script>')) throw new Error('Module entry point is not linked');
           if (!html.includes("script-src 'self'")) throw new Error('Restrictive script CSP is missing');
@@ -54,7 +55,21 @@ jobs:
           if (missing.length) throw new Error('Missing HTML elements: ' + missing.join(', '));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
           for (const path of ['sw.js', 'icon.svg', 'app.js']) if (!fs.existsSync(path)) throw new Error('Missing PWA file: ' + path);
-          console.log('HTML IDs, JavaScript element references, manifest, and PWA files are valid.');
+          function javascriptFiles(directory) {
+            return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+              const target = path.join(directory, entry.name);
+              return entry.isDirectory() ? javascriptFiles(target) : target.endsWith('.js') ? [target] : [];
+            });
+          }
+          for (const source of ['app.js', ...javascriptFiles('src')]) {
+            const code = fs.readFileSync(source, 'utf8');
+            for (const match of code.matchAll(/from\\s*['"]([^'"]+)['"]/g)) {
+              if (!match[1].startsWith('.')) continue;
+              const target = path.resolve(path.dirname(source), match[1]);
+              if (!fs.existsSync(target)) throw new Error(source + ' imports missing module ' + match[1]);
+            }
+          }
+          console.log('HTML IDs, local module imports, manifest, and PWA files are valid.');
           NODE
 
       - name: Install browser test dependencies
