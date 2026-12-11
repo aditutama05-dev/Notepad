@@ -5,7 +5,8 @@ export function createNoteDownloader({
   showToast,
   documentRef = globalThis.document,
   urlApi = globalThis.URL,
-  pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
+  pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  schedule = (callback, milliseconds) => setTimeout(callback, milliseconds)
 }) {
   function safeFilename(value) {
     const cleaned = String(value || 'catatan')
@@ -38,7 +39,7 @@ export function createNoteDownloader({
           anchor.click();
         } finally {
           anchor.remove();
-          setTimeout(() => urlApi.revokeObjectURL(url), 1500);
+          schedule(() => urlApi.revokeObjectURL(url), 1500);
         }
         downloaded++;
         if (downloaded < ids.length) await pause(250);
