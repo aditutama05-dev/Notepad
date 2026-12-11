@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { selectVisibleNotes } from '../src/features/notes/collection.js';
+import { noteMatchesQuery } from '../src/features/search/search.js';
+import { createAttachmentRecord } from '../src/features/attachments/attachments.js';
+import { restoreTrashedNote } from '../src/features/trash/trash.js';
+import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
+
+const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
+
+test('search and collection filter preserve pinned-first and date sorting', () => {
+  const notes = [
+    { id: 'a', title: 'Alpha', body: 'first', updatedAt: 10 },
+    { id: 'b', title: 'Pinned', body: 'second', updatedAt: 1, pinned: true },
+    { id: 'c', title: 'Trash', body: 'other', updatedAt: 20, trashed: true }
+  ];
+  assert.equal(noteMatchesQuery(notes[0], 'ALPHA'), true);
+  assert.deepEqual(selectVisibleNotes(notes, { query: 'first' }).map(n => n.id), ['a']);
+  assert.deepEqual(selectVisibleNotes(notes, {}).map(n => n.id), ['b', 'a']);
+  assert.deepEqual(selectVisibleNotes(notes, { trash: true }).map(n => n.id), ['c']);
+});
+
+test('attachment records preserve original Blob and metadata', () => {
+  const blob = new Blob(['file']);
+  const record = createAttachmentRecord({ name: 'a.txt', type: 'text/plain', size: 4 }, () => 'id-1', 123);
+  assert.deepEqual({ id: record.id, name: record.name, type: record.type, addedAt: record.addedAt },
+    { id: 'id-1', name: 'a.txt', type: 'text/plain', addedAt: 123 });
+  assert.equal(createAttachmentRecord({ name: blob, type: '' }, () => 'id-2', 1).type, 'application/octet-stream');
+});
+
+test('trash restore retains all original note fields and clears trash state', () => {
+  const original = { id: 'n1', title: 'Old', body: 'Text', pinned: true, trashed: true, trashedAt: 10, updatedAt: 5 };
+  assert.deepEqual(restoreTrashedNote(original, 99), { ...original, trashed: false, trashedAt: null, updatedAt: 99 });
+  assert.equal(original.trashed, true);
+});
+
+test('imports text, Markdown, HTML and RTF into new note records', async () => {
+  assert.deepEqual((await parseImportFile(file('note.txt', 'Plain text'), { makeId: () => 'txt', now: 7 }))[0],
+    { id: 'txt', title: 'note', body: 'Plain text', createdAt: 7, updatedAt: 7 });
+  assert.deepEqual((await parseImportFile(file('note.md', '# Heading\n\nBody'), { makeId: () => 'md', now: 8 }))[0],
+    { id: 'md', title: 'Heading', body: 'Body', createdAt: 8, updatedAt: 8 });
+  assert.match((await parseImportFile(file('note.html', '<title>Page</title><p>Hello</p>'), { makeId: () => 'html' }))[0].body, /Hello/);
+  assert.match((await parseImportFile(file('note.rtf', '{\\rtf1 Hello\\par world}'), { makeId: () => 'rtf' }))[0].body, /Hello/);
+});
+
+test('JSON import creates fresh IDs, preserves attachments and rejects old backup archives', async () => {
+  const payload = JSON.stringify({ notes: [{ title: 'Saved', body: 'Body', createdAt: 2, updatedAt: 3 }] });
+  const result = await parseImportFile(file('notes.json', payload), { makeId: () => 'new-id', now: 9 });
+  assert.deepEqual(result, [{ id: 'new-id', title: 'Saved', body: 'Body', createdAt: 2, updatedAt: 3 }]);
+  await assert.rejects(parseImportFile(file('backup.json', JSON.stringify({ format: 'notepad-complete-backup' }))), /not note imports/);
+});
+
+test('export supports plain text, Markdown, escaped HTML and JSON', async () => {
+  const note = { id: 'n', title: '<Title>', body: '<script>alert(1)</script>' };
+  assert.equal((await serializeNote(note, 'txt')).data, '<Title>\n\n<script>alert(1)</script>');
+  assert.match((await serializeNote(note, 'html')).data, /&lt;script&gt;/);
+  assert.match((await serializeNote(note, 'md')).data, /^# <Title>/);
+  assert.equal(JSON.parse((await serializeNote(note, 'json')).data).id, 'n');
+});

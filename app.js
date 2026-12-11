@@ -1,8 +1,13 @@
 import { createDatabase } from './src/database/indexeddb.js';
 import { resetViewportZoom } from './src/core/viewport.js';
+import { parseImportFile, serializeNote } from './src/features/import-export/serialization.js';
+import { selectVisibleNotes } from './src/features/notes/collection.js';
+import { createAttachmentRecord } from './src/features/attachments/attachments.js';
+import { restoreTrashedNote } from './src/features/trash/trash.js';
 
 (() => {
   'use strict';
+  let databaseReady = false;
   const database = createDatabase({onQuotaExceeded:()=>showToast('Penyimpanan hampir penuh. Hapus lampiran yang tidak diperlukan.')});
   const {allNotes,getNote,putNote,deleteNote,putNotesBatch} = database;
   const formatBytes=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
@@ -11,8 +16,8 @@ import { resetViewportZoom } from './src/core/viewport.js';
   const escapeText=s=>String(s||'');
   const escapeHtml=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
   function showList(){document.body.classList.remove('focus-mode');$('exitFocusButton').hidden=true;resetViewportZoom();editorView.hidden=true;listView.hidden=false;currentId=null;history.replaceState({notepadHome:true},'',location.pathname+location.search);renderList()}
-  async function renderList(){try{let notes=await allNotes();const trash=listFilter==='trash',q=$('searchInput').value.trim().toLocaleLowerCase('id');notes=notes.filter(n=>trash?!!n.trashed:!n.trashed);notes=notes.filter(n=>(n.title+' '+n.body).toLocaleLowerCase('id').includes(q));notes.sort((a,b)=>(Number(!!b.pinned)-Number(!!a.pinned))||(sortNewest?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt));notesList.replaceChildren();emptyState.hidden=!!notes.length;$('trashDescription').hidden=!trash;$('addButton').hidden=deleteMode||trash;emptyState.querySelector('strong').textContent=trash?'Keranjang Sampah':'Belum ada catatan';emptyState.lastChild.textContent=trash?'Tidak ada catatan yang dihapus.':'Tekan tombol + untuk mulai menulis.';notes.forEach(n=>{const b=document.createElement('article');b.className='note-card';b.tabIndex=0;b.setAttribute('role','button');const icon=document.createElement('span');icon.className='note-icon'+(deleteMode?' select-indicator':'');icon.setAttribute('aria-hidden','true');icon.innerHTML=deleteMode?'<span class="select-dot"></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';if(deleteMode&&selectedIds.has(n.id)){icon.classList.add('selected');icon.querySelector('.select-dot').textContent='✓';b.classList.add('is-selected')}const content=document.createElement('span');content.className='note-content';const heading=document.createElement('span');heading.className='note-heading';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const badges=document.createElement('span');badges.className='note-badges';if(n.pinned){const pin=document.createElement('span');pin.className='note-pin-mark';pin.title='Disematkan';pin.setAttribute('aria-label','Disematkan');pin.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg>';badges.append(pin)}const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);heading.append(title,badges,date);const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';content.append(heading,divider,preview);b.append(icon,content);if(trash){const actions=document.createElement('div');actions.className='trash-actions';const restore=document.createElement('button');restore.textContent='Pulihkan';restore.addEventListener('click',async e=>{e.stopPropagation();await putNote({...n,trashed:false,trashedAt:null,updatedAt:Date.now()});renderList();showToast('Catatan dipulihkan')});const del=document.createElement('button');del.className='permanent';del.textContent='Hapus Permanen';del.addEventListener('click',async e=>{e.stopPropagation();if(!await askConfirm('Hapus catatan ini secara permanen? Tindakan ini tidak dapat dibatalkan.'))return;await deleteNote(n.id);renderList();showToast('Catatan dihapus permanen')});actions.append(restore,del);content.append(actions)}let timer=null,held=false,x=0,y=0;b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;held=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{held=true;if(!deleteMode){history.pushState({notepadLayer:'selection'},'',location.pathname+location.search);deleteMode=true;selectionAction='delete';selectedIds.clear()}selectedIds.add(n.id);renderDeleteBar();renderList();showToast('Catatan dipilih')},1000)});const cancel=()=>{clearTimeout(timer);timer=null};b.addEventListener('pointerup',cancel);b.addEventListener('pointerleave',cancel);b.addEventListener('pointercancel',cancel);b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)cancel()});b.addEventListener('click',()=>{if(held){held=false;return}if(deleteMode){selectedIds.has(n.id)?selectedIds.delete(n.id):selectedIds.add(n.id);renderDeleteBar();renderList()}else if(!trash)openEditor(n.id)});notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')}}
-  async function createNote(){try{if(!db)throw new Error('database not ready');const now=Date.now();const id=crypto.randomUUID?crypto.randomUUID():'note-'+now+'-'+Math.random().toString(36).slice(2);const n={id,title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}catch(e){console.error('Create note failed',e);showToast('Catatan baru gagal dibuat. Penyimpanan belum siap atau penuh.')}}
+  async function renderList(){try{const trash=listFilter==='trash';let notes=selectVisibleNotes(await allNotes(),{trash,query:$('searchInput').value,sortNewest});notesList.replaceChildren();emptyState.hidden=!!notes.length;$('trashDescription').hidden=!trash;$('addButton').hidden=deleteMode||trash;emptyState.querySelector('strong').textContent=trash?'Keranjang Sampah':'Belum ada catatan';emptyState.lastChild.textContent=trash?'Tidak ada catatan yang dihapus.':'Tekan tombol + untuk mulai menulis.';notes.forEach(n=>{const b=document.createElement('article');b.className='note-card';b.tabIndex=0;b.setAttribute('role','button');const icon=document.createElement('span');icon.className='note-icon'+(deleteMode?' select-indicator':'');icon.setAttribute('aria-hidden','true');icon.innerHTML=deleteMode?'<span class="select-dot"></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>';if(deleteMode&&selectedIds.has(n.id)){icon.classList.add('selected');icon.querySelector('.select-dot').textContent='✓';b.classList.add('is-selected')}const content=document.createElement('span');content.className='note-content';const heading=document.createElement('span');heading.className='note-heading';const title=document.createElement('span');title.className='note-title';title.textContent=n.title.trim()||'Tanpa judul';const badges=document.createElement('span');badges.className='note-badges';if(n.pinned){const pin=document.createElement('span');pin.className='note-pin-mark';pin.title='Disematkan';pin.setAttribute('aria-label','Disematkan');pin.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg>';badges.append(pin)}const date=document.createElement('span');date.className='note-date';date.textContent=dateText(n.updatedAt);heading.append(title,badges,date);const divider=document.createElement('span');divider.className='note-divider';const preview=document.createElement('span');preview.className='note-preview';preview.textContent=(n.body||'').replace(/\s+/g,' ').trim()||'Catatan kosong';content.append(heading,divider,preview);b.append(icon,content);if(trash){const actions=document.createElement('div');actions.className='trash-actions';const restore=document.createElement('button');restore.textContent='Pulihkan';restore.addEventListener('click',async e=>{e.stopPropagation();await putNote(restoreTrashedNote(n));renderList();showToast('Catatan dipulihkan')});const del=document.createElement('button');del.className='permanent';del.textContent='Hapus Permanen';del.addEventListener('click',async e=>{e.stopPropagation();if(!await askConfirm('Hapus catatan ini secara permanen? Tindakan ini tidak dapat dibatalkan.'))return;await deleteNote(n.id);renderList();showToast('Catatan dihapus permanen')});actions.append(restore,del);content.append(actions)}let timer=null,held=false,x=0,y=0;b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;held=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{held=true;if(!deleteMode){history.pushState({notepadLayer:'selection'},'',location.pathname+location.search);deleteMode=true;selectionAction='delete';selectedIds.clear()}selectedIds.add(n.id);renderDeleteBar();renderList();showToast('Catatan dipilih')},1000)});const cancel=()=>{clearTimeout(timer);timer=null};b.addEventListener('pointerup',cancel);b.addEventListener('pointerleave',cancel);b.addEventListener('pointercancel',cancel);b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)cancel()});b.addEventListener('click',()=>{if(held){held=false;return}if(deleteMode){selectedIds.has(n.id)?selectedIds.delete(n.id):selectedIds.add(n.id);renderDeleteBar();renderList()}else if(!trash)openEditor(n.id)});notesList.append(b)})}catch(e){showToast('Gagal membaca catatan.')}}
+  async function createNote(){try{if(!databaseReady)throw new Error('database not ready');const now=Date.now();const id=crypto.randomUUID?crypto.randomUUID():'note-'+now+'-'+Math.random().toString(36).slice(2);const n={id,title:'',body:'',createdAt:now,updatedAt:now};await putNote(n);await openEditor(n.id,true)}catch(e){console.error('Create note failed',e);showToast('Catatan baru gagal dibuat. Penyimpanan belum siap atau penuh.')}}
   async function openEditor(id,isNew=false){deletingIds.delete(id);const n=await getNote(id);if(!n)return showList();resetViewportZoom();currentId=id;$('deleteButton').hidden=!!n.trashed;history.pushState({notepadEditor:true,noteId:id},'','#note='+encodeURIComponent(id));listView.hidden=true;editorView.hidden=false;titleInput.value=n.title||'';bodyInput.value=n.body||'';updateLiveStats();undoStack=[];redoStack=[];lastEditorSnapshot=JSON.stringify([titleInput.value,bodyInput.value]);selectedAttachmentIds.clear();attachmentSelectMode=false;renderAttachments(n.attachments||[]);saveStatus.textContent='';resizeBody();syncEditorHeader();/* Editor dibuka tanpa memfokuskan input agar keyboard tidak muncul otomatis. */}
   function resizeBody(){bodyInput.style.height='';}
   function updateLiveStats(){const value=bodyInput.value;const words=value.trim()?value.trim().split(/\s+/).length:0;const paragraphs=value.trim()?value.split(/\n+/).filter(x=>x.trim()).length:0;$('liveStats').textContent=words+' kata · '+value.length+' karakter · '+paragraphs+' paragraf';}
@@ -24,7 +29,19 @@ import { resetViewportZoom } from './src/core/viewport.js';
   function applySnapshot(snap){const pair=JSON.parse(snap);titleInput.value=pair[0];bodyInput.value=pair[1];lastEditorSnapshot=snap;updateLiveStats();scheduleSave()}
   function undo(){captureUndo();if(!undoStack.length){showToast('Tidak ada perubahan untuk diurungkan');return}const now=JSON.stringify([titleInput.value,bodyInput.value]);redoStack.push(now);applySnapshot(undoStack.pop())}
   function redo(){if(!redoStack.length){showToast('Tidak ada perubahan untuk diulangi');return}undoStack.push(JSON.stringify([titleInput.value,bodyInput.value]));applySnapshot(redoStack.pop())}
-  async function downloadNotes(ids){const choice=((await askText('Unduh Catatan','Pilih format: TXT, MD, HTML, atau JSON','TXT'))||'').trim().toLowerCase();if(!['txt','md','html','json'].includes(choice)){if(choice)showToast('Format tidak tersedia');return false}for(const id of ids){const n=await getNote(id);if(!n)continue;let data='',mime='text/plain';if(choice==='json'){const exported={...n};if(exported.attachments)exported.attachments=await Promise.all(exported.attachments.map(async item=>({...item,blobData:item.blob?await blobToDataURL(item.blob):null,blob:undefined})));data=JSON.stringify(exported,null,2);mime='application/json'}else if(choice==='html'){data='<!doctype html><meta charset="utf-8"><title>'+escapeHtml(n.title||'Catatan')+'</title><h1>'+escapeHtml(n.title||'Tanpa judul')+'</h1><pre style="white-space:pre-wrap">'+escapeHtml(n.body||'')+'</pre>';mime='text/html'}else data=choice==='md'?'# '+(n.title||'Tanpa judul')+'\n\n'+(n.body||''):(n.title||'Tanpa judul')+'\n\n'+(n.body||'');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=(n.title||'catatan').replace(/[\\/:*?"<>|]/g,'_')+'.'+choice;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);await new Promise(resolve=>setTimeout(resolve,250))}showToast(ids.length+' catatan diunduh');return true}
+  async function downloadNotes(ids){
+    const choice=((await askText('Unduh Catatan','Pilih format: TXT, MD, HTML, atau JSON','TXT'))||'').trim().toLowerCase();
+    if(!['txt','md','html','json'].includes(choice)){if(choice)showToast('Format tidak tersedia');return false}
+    for(const id of ids){
+      const note=await getNote(id);if(!note)continue;
+      const exported=await serializeNote(note,choice);
+      const anchor=document.createElement('a'),url=URL.createObjectURL(new Blob([exported.data],{type:exported.mime}));
+      anchor.href=url;anchor.download=(note.title||'catatan').replace(/[\\/:*?"<>|]/g,'_')+'.'+exported.extension;
+      anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    showToast(ids.length+' catatan diunduh');return true;
+  }
   async function downloadOneNote(){if(!currentId)return;await ensureSaved();const ok=await downloadNotes([currentId]);if(ok)$('editorMenu').hidden=true}
   async function recordAudio(){
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showToast('Perekaman audio tidak didukung browser ini');return}
@@ -106,7 +123,6 @@ import { resetViewportZoom } from './src/core/viewport.js';
   function beginSelectionAction(action){if(listFilter==='trash'){showToast('Aksi ini hanya tersedia untuk catatan di beranda');return}history.pushState({notepadLayer:'selection'},'',location.pathname+location.search);selectionAction=action;deleteMode=true;selectedIds.clear();$('menu').hidden=true;$('deleteAllAction').textContent='Batal';renderDeleteBar();renderList();showToast(action==='download'?'Pilih catatan yang akan diunduh':'Pilih catatan yang akan dihapus')}
   $('homeDownloadAction').addEventListener('click',()=>beginSelectionAction('download'));
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
-  async function blobToDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)})}async function dataURLToBlob(data){if(typeof data!=='string'||!/^data:[^,]*,/i.test(data))throw new Error('invalid attachment data URL');if(data.length>140000000)throw new Error('attachment too large');const r=await fetch(data);if(!r.ok)throw new Error('invalid attachment data');const blob=await r.blob();if(blob.size>100*1024*1024)throw new Error('attachment too large');return blob}
   $('importAction').addEventListener('click',()=>{$('menu').hidden=true;$('importFile').click()});
   $('importFile').addEventListener('change',async e=>{
     const files=[...(e.target.files||[])];if(!files.length)return;
@@ -117,51 +133,17 @@ import { resetViewportZoom } from './src/core/viewport.js';
         const ext=(file.name.split('.').pop()||'').toLowerCase();
         const now=Date.now();
         if(['pdf','doc','docx'].includes(ext)){
-          imported.push({id:crypto.randomUUID(),title:file.name,body:'',createdAt:now,updatedAt:now,attachments:[{id:crypto.randomUUID(),name:file.name,type:file.type||'application/octet-stream',blob:file,addedAt:now}]});
+          imported.push({id:crypto.randomUUID(),title:file.name,body:'',createdAt:now,updatedAt:now,attachments:[createAttachmentRecord(file,crypto.randomUUID,now)]});
           continue;
         }
-        if(!['json','txt','md','markdown','html','htm','csv','rtf'].includes(ext))throw new Error('unsupported format');
-        const raw=await file.text();
-        if(ext==='json'){
-          const data=JSON.parse(raw);
-          if(data?.format==='notepad-complete-backup')throw new Error('backup files are not note imports');
-          const source=Array.isArray(data)?data:(Array.isArray(data?.notes)?data.notes:(data&&typeof data.title==='string'&&typeof data.body==='string'?[data]:null));
-          if(!source||source.length>10000)throw new Error('invalid note json');
-          for(const item of source){
-            if(!item||typeof item!=='object'||typeof item.title!=='string'||typeof item.body!=='string')throw new Error('invalid note');
-            const note={id:crypto.randomUUID(),title:item.title||file.name,body:item.body,createdAt:Number(item.createdAt)||now,updatedAt:Number(item.updatedAt)||now};
-            if(Array.isArray(item.attachments)){
-              note.attachments=[];
-              for(const attachment of item.attachments){
-                if(!attachment||typeof attachment.name!=='string'||typeof attachment.type!=='string')continue;
-                const blob=attachment.blob instanceof Blob?attachment.blob:attachment.blobData?await dataURLToBlob(attachment.blobData):null;
-                if(blob)note.attachments.push({id:crypto.randomUUID(),name:attachment.name,type:attachment.type,blob,addedAt:Number(attachment.addedAt)||now});
-              }
-            }
-            imported.push(note);
-          }
-          continue;
-        }
-        let title=file.name.replace(/\.(txt|md|markdown|html?|csv|rtf)$/i,'');
-        let body=raw;
-        if(ext==='html'||ext==='htm'){
-          const doc=new DOMParser().parseFromString(raw,'text/html');
-          title=doc.querySelector('title')?.textContent?.trim()||title;
-          body=doc.body?.innerText||doc.body?.textContent||raw;
-        }else if(ext==='md'||ext==='markdown'){
-          const heading=raw.match(/^#\s+(.+)$/m);
-          if(heading){title=heading[1].trim();body=raw.replace(/^#\s+.+(?:\r?\n)?/m,'').trim()}
-        }else if(ext==='rtf'){
-          body=raw.replace(/\\'[0-9a-f]{2}/gi,' ').replace(/\\par[d]?\b/g,'\n').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'').trim();
-        }
-        imported.push({id:crypto.randomUUID(),title,body,createdAt:now,updatedAt:now});
+        imported.push(...await parseImportFile(file,{makeId:()=>crypto.randomUUID(),now}));
       }
       if(!imported.length)throw new Error('no notes found');
       await putNotesBatch(imported);
       showToast(imported.length+' catatan berhasil diimpor');
       listFilter='active';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;
       renderList();
-    }catch(err){showToast('Impor gagal: format file tidak didukung atau isinya tidak valid')}
+    }catch(err){console.error('Import failed',err);showToast('Impor gagal: format file tidak didukung atau isinya tidak valid')}
     finally{e.target.value=''}
   });
   $('showTrashAction').addEventListener('click',()=>{history.pushState({notepadLayer:'trash'},'',location.pathname+location.search);resetViewportZoom();listFilter='trash';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;$('menu').hidden=true;renderList()});
@@ -173,5 +155,5 @@ import { resetViewportZoom } from './src/core/viewport.js';
 
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   const savedFontSize=Number(localStorage.getItem('notepad-font-size'));if(savedFontSize>=12&&savedFontSize<=32)bodyInput.style.fontSize=savedFontSize+'px';const savedLineHeight=Number(localStorage.getItem('notepad-line-height'));if(savedLineHeight>=12&&savedLineHeight<=24)bodyInput.style.lineHeight=String(savedLineHeight/10);
-  database.open().then(async()=>{const match=location.hash.match(/^#note=(.+)$/);if(match){const id=decodeURIComponent(match[1]);const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';updateLiveStats();renderAttachments(n.attachments||[]);resizeBody();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
+  database.open().then(async()=>{databaseReady=true;const match=location.hash.match(/^#note=(.+)$/);if(match){const id=decodeURIComponent(match[1]);const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';updateLiveStats();renderAttachments(n.attachments||[]);resizeBody();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
 })();
