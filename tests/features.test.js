@@ -12,6 +12,7 @@ import { createPreferenceStore } from '../src/core/preferences.js';
 import 'fake-indexeddb/auto';
 import { createEditorHistory } from '../src/features/editor/history.js';
 import { createAutosaveController } from '../src/features/editor/autosave.js';
+import { calculateWritingStats, formatWritingStats } from '../src/features/editor/stats.js';
 
 const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
 
@@ -300,6 +301,16 @@ test('autosave keeps a debounced edit attached to its original note after naviga
   assert.equal(notes.get('note-a').body, 'Text belonging to A');
   assert.equal(notes.get('note-b').title, 'B stays intact');
   assert.equal(notes.get('note-b').body, 'B body');
+});
+
+test('writing statistics count words, characters and non-empty paragraphs', () => {
+  assert.deepEqual(calculateWritingStats('Satu dua\n\nTiga'), {
+    words: 3, characters: 14, paragraphs: 2
+  });
+  assert.deepEqual(calculateWritingStats('  \n '), {
+    words: 0, characters: 4, paragraphs: 0
+  });
+  assert.equal(formatWritingStats('Satu dua'), '2 kata · 8 karakter · 1 paragraf');
 });
 
 test('editor history supports undo, redo, reset and bounded history', () => {
