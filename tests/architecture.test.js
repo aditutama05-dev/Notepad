@@ -32,7 +32,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
     const path = asset === './' ? 'index.html' : asset.replace(/^\.\//, '');
     await read(path);
   }
-  assert.match(serviceWorker, /notepad-shell-v36/);
+  assert.match(serviceWorker, /notepad-shell-v37/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js', 'src\/core\/preferences.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
@@ -48,6 +48,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /createNoteListRenderer/);
   const noteRenderer = await read('src/features/notes/render.js');
   assert.match(noteRenderer, /renderSequence/);
+  assert.match(noteRenderer, /event.key !== 'Enter' && event.key !== ' '/);
   assert.match(app, /createAutosaveController/);
   assert.match(app, /createNoteDownloader/);
   assert.match(app, /alreadyControlled/);
