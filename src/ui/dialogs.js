@@ -70,7 +70,7 @@ export function createDialogController({ $ }) {
       const finish = value => {
         box.hidden = true;
         input.remove();
-        confirmButton.textContent = 'Hapus';
+        confirmButton.textContent = 'Ya';
         cancelButton.removeEventListener('click', cancel);
         confirmButton.removeEventListener('click', confirm);
         resolve(value);
