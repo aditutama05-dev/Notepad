@@ -103,6 +103,24 @@ test('IndexedDB open is shared across concurrent callers and can reopen after cl
   database.close();
 });
 
+test('IndexedDB reports synchronous quota failures for individual and batch writes', async () => {
+  let quotaErrors = 0;
+  const database = createDatabase({ onQuotaExceeded: () => quotaErrors++ });
+  await database.open();
+  const originalPut = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function () {
+    throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
+  };
+  try {
+    await assert.rejects(database.putNote({ id: 'quota-note' }), { name: 'QuotaExceededError' });
+    await assert.rejects(database.putNotesBatch([{ id: 'quota-batch' }]), { name: 'QuotaExceededError' });
+    assert.equal(quotaErrors, 2);
+  } finally {
+    IDBObjectStore.prototype.put = originalPut;
+    database.close();
+  }
+});
+
 test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields', async () => {
   const database = createDatabase();
   try {
