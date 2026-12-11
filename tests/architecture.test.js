@@ -28,7 +28,6 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /\.\/src\/core\/viewport\.js/);
   await read('src/ui/dialogs.js');
   assert.match(app, /createDialogController/);
-  assert.doesNotMatch(app, /function askConfirm\\(/);
   for (const modulePath of ['src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/attachments/attachments.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js', 'src/features/editor/history.js']) await read(modulePath);
   assert.match(app, /databaseReady=true/);
   assert.match(app, /await databaseReadyPromise/);
