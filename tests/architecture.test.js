@@ -21,12 +21,12 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(html, /\.\/styles\.css/);
   assert.match(html, /\.\/manifest\.webmanifest/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v10/);
+  assert.match(serviceWorker, /notepad-shell-v11/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
   assert.match(app, /\.\/src\/core\/viewport\.js/);
-  for (const modulePath of ['src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/attachments/attachments.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js']) await read(modulePath);
+  for (const modulePath of ['src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/attachments/attachments.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js', 'src/features/editor/history.js']) await read(modulePath);
   assert.match(app, /databaseReady=true/);
   assert.match(app, /await databaseReadyPromise/);
   for (const declaration of ['const $ = id => document.getElementById(id)', 'let saveQueue = Promise.resolve()', 'const selectedIds = new Set()', 'const listView = $(\'listView\')']) assert.ok(app.includes(declaration), 'bootstrap declaration missing: ' + declaration);

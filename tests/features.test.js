@@ -7,6 +7,7 @@ import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
 import { createDatabase } from '../src/database/indexeddb.js';
 import 'fake-indexeddb/auto';
+import { createEditorHistory } from '../src/features/editor/history.js';
 
 const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
 
@@ -91,4 +92,18 @@ test('export supports plain text, Markdown, escaped HTML and JSON', async () => 
   assert.match((await serializeNote(note, 'html')).data, /&lt;script&gt;/);
   assert.match((await serializeNote(note, 'md')).data, /^# <Title>/);
   assert.equal(JSON.parse((await serializeNote(note, 'json')).data).id, 'n');
+});
+
+test('editor history supports undo, redo, reset and bounded history', () => {
+  const history = createEditorHistory(2);
+  history.reset('Title', 'one');
+  history.capture('Title', 'two');
+  history.capture('Title', 'three');
+  history.capture('Title', 'four');
+  assert.equal(history.getState().undoCount, 2);
+  assert.deepEqual(JSON.parse(history.undo('Title', 'four')), ['Title', 'three']);
+  assert.deepEqual(JSON.parse(history.redo('Title', 'three')), ['Title', 'four']);
+  history.reset('New', 'start');
+  assert.deepEqual(history.getState(), { undoCount: 0, redoCount: 0 });
+  assert.equal(history.undo('New', 'start'), null);
 });
