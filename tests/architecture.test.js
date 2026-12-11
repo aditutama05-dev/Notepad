@@ -25,7 +25,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(importPicker, /\.pdf/);
   assert.match(importPicker, /\.docx?/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v30/);
+  assert.match(serviceWorker, /notepad-shell-v31/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js', 'src\/core\/preferences.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
@@ -39,9 +39,10 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /createNoteListRenderer/);
   assert.match(app, /createAutosaveController/);
   assert.match(app, /createNoteDownloader/);
+  assert.match(app, /createNoteImporter/);
   assert.doesNotMatch(app, /saveQueue|saveTimer/);
   assert.doesNotMatch(app, /async function renderList\(/);
-  for (const modulePath of ['src/core/preferences.js', 'src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/notes/render.js', 'src/features/attachments/attachments.js', 'src/features/attachments/render.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js', 'src/features/import-export/download.js', 'src/features/editor/history.js', 'src/features/editor/autosave.js']) await read(modulePath);
+  for (const modulePath of ['src/core/preferences.js', 'src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/notes/render.js', 'src/features/attachments/attachments.js', 'src/features/attachments/render.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js', 'src/features/import-export/download.js', 'src/features/import-export/importer.js', 'src/features/editor/history.js', 'src/features/editor/autosave.js']) await read(modulePath);
   assert.match(app, /databaseReady=true/);
   assert.match(app, /await databaseReadyPromise/);
   for (const declaration of ['const $ = id => document.getElementById(id)', 'const selectedIds = new Set()', 'const listView = $(\'listView\')']) assert.ok(app.includes(declaration), 'bootstrap declaration missing: ' + declaration);
