@@ -12,8 +12,10 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
     const request = indexedDB.open(DB_NAME, 2);
     request.onupgradeneeded = () => {
       const database = request.result;
-      if (!database.objectStoreNames.contains(STORE)) {
-        const store = database.createObjectStore(STORE, { keyPath: 'id' });
+      const store = database.objectStoreNames.contains(STORE)
+        ? request.transaction.objectStore(STORE)
+        : database.createObjectStore(STORE, { keyPath: 'id' });
+      if (!store.indexNames.contains('updatedAt')) {
         store.createIndex('updatedAt', 'updatedAt');
       }
     };
