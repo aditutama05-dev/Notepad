@@ -64,6 +64,12 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.doesNotMatch(app, /if\(!db\)/);
 });
 
+test('security policy describes the browser-only product without obsolete Android signing requirements', async () => {
+  const policy = await read('SECURITY.md');
+  assert.match(policy, /browser.*IndexedDB/i);
+  assert.doesNotMatch(policy, /Android|APK|keystore|SIGNING-SETUP/i);
+});
+
 test('Android packaging and signing files are not part of the website', async () => {
   const packageJson = JSON.parse(await read('package.json'));
   assert.equal(packageJson.type, 'module');
