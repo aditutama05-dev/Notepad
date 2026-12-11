@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectVisibleNotes } from '../src/features/notes/collection.js';
 import { noteMatchesQuery } from '../src/features/search/search.js';
-import { createAttachmentRecord } from '../src/features/attachments/attachments.js';
+import { createAttachmentRecord, updateNoteAttachments } from '../src/features/attachments/attachments.js';
 import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
 import { createDatabase } from '../src/database/indexeddb.js';
@@ -22,6 +22,20 @@ test('search and collection filter preserve pinned-first and date sorting', () =
   assert.deepEqual(selectVisibleNotes(notes, { query: 'first' }).map(n => n.id), ['a']);
   assert.deepEqual(selectVisibleNotes(notes, {}).map(n => n.id), ['b', 'a']);
   assert.deepEqual(selectVisibleNotes(notes, { trash: true }).map(n => n.id), ['c']);
+});
+
+test('attachment updates preserve the latest editor text and all note metadata', () => {
+  const blob = new Blob(['file'], { type: 'text/plain' });
+  const attachment = createAttachmentRecord({ name: 'note.txt', type: blob.type, blob }, () => 'att-1', 9);
+  const original = { id: 'note-1', title: 'Old title', body: 'Old body', pinned: true, archived: false, createdAt: 1, customLegacyField: 'preserve' };
+  const updated = updateNoteAttachments(original, [attachment], { title: 'Live title', body: 'Latest unsaved text' }, 20);
+  assert.equal(updated.title, 'Live title');
+  assert.equal(updated.body, 'Latest unsaved text');
+  assert.equal(updated.pinned, true);
+  assert.equal(updated.customLegacyField, 'preserve');
+  assert.equal(updated.createdAt, 1);
+  assert.equal(updated.updatedAt, 20);
+  assert.equal(updated.attachments[0].blob, blob);
 });
 
 test('attachment records preserve original Blob and metadata', () => {
