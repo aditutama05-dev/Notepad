@@ -26,8 +26,17 @@ Jangan hapus data situs/browser jika ingin mempertahankan catatan lokal.
 - `app.js`: entry point dan pengikatan interaksi aplikasi.
 - `src/database/`: akses IndexedDB dengan skema kompatibel.
 - `src/core/`: perilaku inti lintas layar.
+- `src/database/`: koneksi, transaksi, dan kompatibilitas IndexedDB.
+- `src/features/notes/`: pemilihan, penyaringan, dan pengurutan catatan.
+- `src/features/search/`: normalisasi dan pencocokan pencarian.
+- `src/features/editor/`: riwayat undo/redo editor.
+- `src/features/trash/`: pemulihan catatan terhapus.
+- `src/features/attachments/`: pembentukan data lampiran.
+- `src/features/import-export/`: parsing impor dan serialisasi ekspor.
 - `styles.css`: stylesheet aplikasi.
-- `tests/`: pengujian otomatis.
+- `tests/`: pengujian modul, database, kompatibilitas, dan browser mobile/desktop.
+
+Proyek ini hanya membangun website/PWA. Konfigurasi Capacitor, proyek Android, workflow APK, dan proses signing telah dikeluarkan dari repositori.
 
 ## Pengembangan lokal
 
