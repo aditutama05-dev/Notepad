@@ -137,7 +137,7 @@ test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields
     assert.equal(await read.attachments[0].blob.text(), 'keep');
     await database.putNotesBatch([{ id: 'batch-note', title: 'Batch', body: '', createdAt: 3, updatedAt: 3 }]);
     assert.deepEqual((await database.allNotes()).map(note => note.id).sort(), ['batch-note', 'legacy-note']);
-    await database.deleteNote('batch-note');
+    await database.deleteNotesBatch(['batch-note']);
     assert.equal(await database.getNote('batch-note'), undefined);
   } finally {
     database.close();
