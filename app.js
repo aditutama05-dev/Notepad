@@ -110,7 +110,7 @@
   $('menuButton').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('menuButton').setAttribute('aria-expanded',String(!m.hidden))});
   $('searchAction').addEventListener('click',()=>{$('menu').hidden=true;$('searchInput').hidden=false;$('searchInput').focus()});
   $('searchInput').addEventListener('input',renderList);
-  $('homeBrandButton').addEventListener('click',()=>{history.replaceState({notepadHome:true},'',location.pathname+location.search);listFilter='active';folderFilter=null;deleteMode=false;selectionAction='delete';selectedIds.clear();$('deleteBar').hidden=true;renderList()});
+  $('homeBrandButton').addEventListener('click',()=>{history.replaceState({notepadHome:true},'',location.pathname+location.search);listFilter='active';deleteMode=false;selectionAction='delete';selectedIds.clear();$('deleteBar').hidden=true;renderList()});
   function beginSelectionAction(action){if(listFilter==='trash'){showToast('Aksi ini hanya tersedia untuk catatan di beranda');return}history.pushState({notepadLayer:'selection'},'',location.pathname+location.search);selectionAction=action;deleteMode=true;selectedIds.clear();$('menu').hidden=true;$('deleteAllAction').textContent='Batal';renderDeleteBar();renderList();showToast(action==='download'?'Pilih catatan yang akan diunduh':'Pilih catatan yang akan dihapus')}
   $('homeDownloadAction').addEventListener('click',()=>beginSelectionAction('download'));
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
@@ -172,7 +172,7 @@
     }catch(err){showToast('Impor gagal: format file tidak didukung atau isinya tidak valid')}
     finally{e.target.value=''}
   });
-  $('showTrashAction').addEventListener('click',()=>{history.pushState({notepadLayer:'trash'},'',location.pathname+location.search);resetViewportZoom();listFilter='trash';folderFilter=null;deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;$('menu').hidden=true;renderList()});
+  $('showTrashAction').addEventListener('click',()=>{history.pushState({notepadLayer:'trash'},'',location.pathname+location.search);resetViewportZoom();listFilter='trash';deleteMode=false;selectedIds.clear();$('deleteBar').hidden=true;$('menu').hidden=true;renderList()});
   $('deleteAllAction').addEventListener('click',()=>{beginSelectionAction('delete')});
   $('cancelDelete').addEventListener('click',()=>{deleteMode=false;selectedIds.clear();selectionAction='delete';$('deleteAllAction').textContent='Hapus';if(history.state?.notepadLayer==='selection')history.back();else history.replaceState({notepadHome:true},'',location.pathname+location.search);renderDeleteBar();renderList()});
   $('confirmDelete').addEventListener('click',async()=>{if(!selectedIds.size){showToast('Pilih catatan dulu');return}const ids=[...selectedIds];if(selectionAction==='delete'){if(!await askConfirm('Hapus '+ids.length+' catatan yang dipilih?'))return;for(const id of ids){const n=await getNote(id);if(listFilter==='trash')await deleteNote(id);else if(n)await putNote({...n,trashed:true,trashedAt:Date.now(),updatedAt:Date.now()})}showToast(ids.length+' catatan dihapus')}else if(selectionAction==='download'){await downloadNotes(ids)}selectedIds.clear();deleteMode=false;selectionAction='delete';$('deleteAllAction').textContent='Hapus';if(history.state?.notepadLayer==='selection')history.back();else history.replaceState({notepadHome:true},'',location.pathname+location.search);renderDeleteBar();renderList()});
