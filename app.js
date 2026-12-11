@@ -7,6 +7,28 @@ import { restoreTrashedNote } from './src/features/trash/trash.js';
 
 (() => {
   'use strict';
+  let saveQueue = Promise.resolve();
+  let listFilter = 'active';
+  let currentId = null;
+  let saveTimer = null;
+  let sortNewest = true;
+  let toastTimer;
+  let deleteMode = false;
+  let undoStack = [];
+  let redoStack = [];
+  let lastEditorSnapshot = '';
+  const selectedIds = new Set();
+  let selectionAction = 'delete';
+  const selectedAttachmentIds = new Set();
+  let attachmentSelectMode = false;
+  const $ = id => document.getElementById(id);
+  const listView = $('listView');
+  const editorView = $('editorView');
+  const notesList = $('notesList');
+  const emptyState = $('emptyState');
+  const titleInput = $('titleInput');
+  const bodyInput = $('bodyInput');
+  const saveStatus = $('saveStatus');
   let databaseReady = false;
   let databaseReadyPromise = null;
   const database = createDatabase({onQuotaExceeded:()=>showToast('Penyimpanan hampir penuh. Hapus lampiran yang tidak diperlukan.')});
