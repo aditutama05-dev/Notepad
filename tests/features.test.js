@@ -172,12 +172,14 @@ test('note downloader creates safe filenames, downloads supported formats and re
     showToast: message => messages.push(message),
     documentRef,
     urlApi,
-    pause: async () => {}
+    pause: async () => {},
+    schedule: callback => callback()
   });
   assert.equal(await downloader.downloadNotes(['one', 'missing', 'two']), true);
   assert.deepEqual(downloads.map(item => item.filename), ['A_B_ unsafe_.txt', 'Second.txt']);
   assert.equal(anchors.length, 2);
   assert.ok(anchors.every(anchor => anchor.removed));
+  assert.deepEqual(revoked, ['blob:test-0', 'blob:test-1']);
   assert.deepEqual(messages, ['2 catatan diunduh']);
 
   const unsupported = createNoteDownloader({
