@@ -201,6 +201,30 @@ test('autosave debounce persists the latest editor values and reports failures',
   assert.equal(await failed.flush(), false);
 });
 
+test('autosave keeps a debounced edit attached to its original note after navigation', async () => {
+  let currentId = 'note-a';
+  const values = { title: 'Edited A', body: 'Text belonging to A' };
+  const notes = new Map([
+    ['note-a', { id: 'note-a', title: '', body: '' }],
+    ['note-b', { id: 'note-b', title: 'B stays intact', body: 'B body' }]
+  ]);
+  const controller = createAutosaveController({
+    getCurrentId: () => currentId,
+    getValues: () => values,
+    getNote: async id => ({ ...notes.get(id) }),
+    putNote: async note => notes.set(note.id, note),
+    delay: 15
+  });
+  controller.schedule();
+  currentId = 'note-b';
+  await new Promise(resolve => setTimeout(resolve, 25));
+  await controller.whenIdle();
+  assert.equal(notes.get('note-a').title, 'Edited A');
+  assert.equal(notes.get('note-a').body, 'Text belonging to A');
+  assert.equal(notes.get('note-b').title, 'B stays intact');
+  assert.equal(notes.get('note-b').body, 'B body');
+});
+
 test('editor history supports undo, redo, reset and bounded history', () => {
   const history = createEditorHistory(2);
   history.reset('Title', 'one');
