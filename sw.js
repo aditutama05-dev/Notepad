@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notepad-shell-v6';
+const CACHE_NAME = 'notepad-shell-v7';
 const APP_SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
