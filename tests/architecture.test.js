@@ -21,7 +21,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(html, /\.\/styles\.css/);
   assert.match(html, /\.\/manifest\.webmanifest/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v9/);
+  assert.match(serviceWorker, /notepad-shell-v10/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
@@ -36,7 +36,7 @@ test('Android packaging and signing files are not part of the website', async ()
   const packageJson = JSON.parse(await read('package.json'));
   assert.equal(packageJson.type, 'module');
   assert.equal(packageJson.dependencies, undefined);
-  assert.equal(packageJson.devDependencies, undefined);
+  assert.deepEqual(Object.keys(packageJson.devDependencies || {}), ['fake-indexeddb']);
   for (const path of ['capacitor.config.json', 'SIGNING-SETUP.md', 'android-release.yml', 'scripts/android-back.js']) {
     await assert.rejects(read(path));
   }
