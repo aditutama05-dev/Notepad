@@ -10,7 +10,7 @@ test('database module preserves the established user database and schema', async
   assert.match(source, /STORE\s*=\s*'notes'/);
   assert.match(source, /indexedDB\.open\(DB_NAME,\s*2\)/);
   assert.match(source, /keyPath:\s*'id'/);
-  for (const operation of ['allNotes', 'getNote', 'putNote', 'deleteNote', 'putNotesBatch']) {
+  for (const operation of ['allNotes', 'getNote', 'putNote', 'deleteNote', 'putNotesBatch', 'deleteNotesBatch']) {
     assert.match(source, new RegExp(operation + ':'));
   }
 });
