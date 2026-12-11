@@ -60,7 +60,7 @@ import { restoreTrashedNote } from './src/features/trash/trash.js';
     stop.onclick=()=>{if(recorder.state!=='recording')return;recorder.stop()};
     cancel.onclick=()=>{canceled=true;if(recorder.state!=='inactive')recorder.stop();else{stream.getTracks().forEach(track=>track.stop());$('featureDialog').hidden=true}};
   }
-  async function addMediaFiles(files){if(!currentId||!files.length)return;try{const n=await getNote(currentId);if(!n)return;const attachments=n.attachments||[];for(const file of files){attachments.push({id:crypto.randomUUID(),name:file.name,type:file.type||'application/octet-stream',blob:file,addedAt:Date.now()})}await putNote({...n,attachments,updatedAt:Date.now()});renderAttachments(attachments);showToast(files.length+' media ditambahkan')}catch(e){showToast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Hapus lampiran atau buat cadangan.':'Media gagal disimpan')}}
+  async function addMediaFiles(files){if(!currentId||!files.length)return;try{const n=await getNote(currentId);if(!n)return;const attachments=n.attachments||[];for(const file of files){attachments.push(createAttachmentRecord(file))}await putNote({...n,attachments,updatedAt:Date.now()});renderAttachments(attachments);showToast(files.length+' media ditambahkan')}catch(e){showToast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Hapus lampiran atau buat cadangan.':'Media gagal disimpan')}}
   const attachmentUrls=new Set();
   function renderAttachments(items){
     const root=$('attachments');
@@ -133,7 +133,7 @@ import { restoreTrashedNote } from './src/features/trash/trash.js';
         const ext=(file.name.split('.').pop()||'').toLowerCase();
         const now=Date.now();
         if(['pdf','doc','docx'].includes(ext)){
-          imported.push({id:crypto.randomUUID(),title:file.name,body:'',createdAt:now,updatedAt:now,attachments:[createAttachmentRecord(file,crypto.randomUUID,now)]});
+          imported.push({id:crypto.randomUUID(),title:file.name,body:'',createdAt:now,updatedAt:now,attachments:[createAttachmentRecord(file,()=>crypto.randomUUID(),now)]});
           continue;
         }
         imported.push(...await parseImportFile(file,{makeId:()=>crypto.randomUUID(),now}));
