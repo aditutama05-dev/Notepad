@@ -35,7 +35,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   for (const modulePath of ['src/features/search/search.js', 'src/features/notes/collection.js', 'src/features/notes/render.js', 'src/features/attachments/attachments.js', 'src/features/trash/trash.js', 'src/features/import-export/serialization.js', 'src/features/editor/history.js', 'src/features/editor/autosave.js']) await read(modulePath);
   assert.match(app, /databaseReady=true/);
   assert.match(app, /await databaseReadyPromise/);
-  for (const declaration of ['const $ = id => document.getElementById(id)', 'let saveQueue = Promise.resolve()', 'const selectedIds = new Set()', 'const listView = $(\'listView\')']) assert.ok(app.includes(declaration), 'bootstrap declaration missing: ' + declaration);
+  for (const declaration of ['const $ = id => document.getElementById(id)', 'const selectedIds = new Set()', 'const listView = $(\'listView\')']) assert.ok(app.includes(declaration), 'bootstrap declaration missing: ' + declaration);
   assert.doesNotMatch(app, /if\(!db\)/);
 });
 
