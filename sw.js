@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notepad-shell-v36';
+const CACHE_NAME = 'notepad-shell-v37';
 const APP_SHELL = ['./', './index.html', './app.js', './styles.css', './src/database/indexeddb.js', './src/core/viewport.js', './src/core/preferences.js', './src/features/search/search.js', './src/features/notes/collection.js', './src/features/notes/render.js', './src/features/attachments/attachments.js', './src/features/attachments/render.js', './src/features/trash/trash.js', './src/features/import-export/serialization.js', './src/features/import-export/download.js', './src/features/import-export/importer.js', './src/features/editor/history.js', './src/features/editor/autosave.js', './src/features/editor/stats.js', './src/ui/dialogs.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
