@@ -21,7 +21,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(html, /\.\/styles\.css/);
   assert.match(html, /\.\/manifest\.webmanifest/);
   const serviceWorker = await read('sw.js');
-  assert.match(serviceWorker, /notepad-shell-v18/);
+  assert.match(serviceWorker, /notepad-shell-v19/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
