@@ -36,7 +36,15 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
     let result;
     let settled = false;
     const tx = connection.transaction(STORE, mode);
-    const request = action(tx.objectStore(STORE));
+    let request;
+    try {
+      request = action(tx.objectStore(STORE));
+    } catch (error) {
+      if (error?.name === 'QuotaExceededError') onQuotaExceeded();
+      try { tx.abort(); } catch {}
+      reject(error);
+      return;
+    }
     request.onsuccess = () => { result = request.result; };
     request.onerror = () => {
       if (request.error?.name === 'QuotaExceededError') onQuotaExceeded();
@@ -57,7 +65,7 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
       const tx = connection.transaction(STORE, 'readwrite');
       const store = tx.objectStore(STORE);
       try { for (const item of items) store.put(item); }
-      catch (error) { tx.abort(); reject(error); return; }
+      catch (error) { if (error?.name === 'QuotaExceededError') onQuotaExceeded(); tx.abort(); reject(error); return; }
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => { if (tx.error?.name === 'QuotaExceededError') onQuotaExceeded(); reject(tx.error); };
       tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
