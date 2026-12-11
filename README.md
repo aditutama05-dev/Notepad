@@ -11,25 +11,13 @@ Notepad adalah aplikasi catatan offline-first untuk website dan Android. Catatan
 ## Fitur
 
 - Membuat, mengedit, mencari, mengurutkan, menyematkan, dan menyimpan catatan otomatis.
-- Mengelola folder: membuat, membuka, mengganti nama, mengubah ikon/warna, dan menghapus folder tanpa menghapus catatannya.
 - Keranjang Sampah dengan pemulihan dan penghapusan permanen.
 - Memilih beberapa catatan dengan tekan lama untuk menghapus atau mengunduh.
-- Cadangan lengkap seluruh catatan, termasuk catatan di Keranjang Sampah, lampiran, dan metadata folder.
-- Memulihkan cadangan JSON Notepad atau mengimpor file TXT, Markdown, HTML, PDF, DOCX, dan file lainnya.
+- Mengimpor catatan dari beberapa file sekaligus: TXT, Markdown, HTML, CSV, RTF, dan JSON. PDF/DOC/DOCX disimpan sebagai lampiran catatan.
 - Lampiran gambar, audio, video, PDF, dokumen, dan file lain. Pratinjau dan pemutaran mengikuti dukungan browser/perangkat.
 - Ekspor catatan ke TXT, Markdown, HTML, atau JSON. Ekspor JSON menyertakan data lampiran.
 - Undo/redo, statistik penulisan, mode fokus, pengaturan ukuran teks, dan PWA dengan shell offline.
 - APK Android menggunakan Capacitor.
-
-## Cadangkan dan pulihkan data
-
-1. Buka menu tiga titik di beranda.
-2. Pilih **Cadangkan Semua Data** untuk mengunduh file `notepad-backup.json`.
-3. Simpan file cadangan di lokasi aman.
-4. Untuk memulihkan, buka menu lalu pilih **Impor / Pulihkan Cadangan** dan pilih file JSON cadangan Notepad.
-5. Saat diminta, pilih apakah catatan dengan ID yang sama akan diperbarui atau data akan digabung sebagai salinan baru.
-
-Cadangan memuat catatan aktif dan yang berada di Keranjang Sampah, lampiran, serta metadata folder. Jangan menghapus data aplikasi/browser sebelum memastikan cadangan berhasil dibuat dan dapat dibaca.
 
 ## Penyimpanan dan privasi
 
