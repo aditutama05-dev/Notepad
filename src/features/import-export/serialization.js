@@ -11,20 +11,33 @@ function escapeHtml(value) {
 async function dataURLToBlob(data) {
   if (typeof data !== 'string' || !/^data:[^,]*,/i.test(data)) throw new Error('Invalid attachment data URL');
   if (data.length > MAX_ATTACHMENT_DATA_URL_LENGTH) throw new Error('Attachment data is too large');
-  const response = await fetch(data);
-  if (!response.ok) throw new Error('Invalid attachment data');
-  const blob = await response.blob();
-  if (blob.size > MAX_ATTACHMENT_BYTES) throw new Error('Attachment is too large');
-  return blob;
+  const separator = data.indexOf(',');
+  const metadata = data.slice(5, separator);
+  const payload = data.slice(separator + 1);
+  const base64 = /;base64/i.test(metadata);
+  let bytes;
+  if (base64) {
+    const estimatedBytes = Math.floor(payload.length * 3 / 4);
+    if (estimatedBytes > MAX_ATTACHMENT_BYTES + 2) throw new Error('Attachment is too large');
+    const binary = atob(payload);
+    bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  } else {
+    const decoded = decodeURIComponent(payload);
+    bytes = new TextEncoder().encode(decoded);
+  }
+  if (bytes.byteLength > MAX_ATTACHMENT_BYTES) throw new Error('Attachment is too large');
+  const mime = metadata.split(';')[0] || 'application/octet-stream';
+  return new Blob([bytes], { type: mime });
 }
 
 async function blobToDataURL(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error || new Error('Unable to read attachment'));
-    reader.readAsDataURL(blob);
-  });
+  if (blob.size > MAX_ATTACHMENT_BYTES) throw new Error('Attachment is too large to export as JSON');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return 'data:' + (blob.type || 'application/octet-stream') + ';base64,' + btoa(binary);
 }
 
 export async function parseImportFile(file, { makeId = () => crypto.randomUUID(), now = Date.now() } = {}) {

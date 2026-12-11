@@ -29,6 +29,7 @@ jobs:
           node --check app.js
           node --check src/database/indexeddb.js
           node --check src/core/viewport.js
+          find src -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');

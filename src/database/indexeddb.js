@@ -41,13 +41,15 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
     getNote: id => run('readonly', store => store.get(id)),
     putNote: note => run('readwrite', store => store.put(note)),
     deleteNote: id => run('readwrite', store => store.delete(id)),
+    close: () => { if (connection) connection.close(); connection = null; },
     putNotesBatch: items => new Promise((resolve, reject) => {
       if (!connection) return reject(new Error('Database is not open'));
       const tx = connection.transaction(STORE, 'readwrite');
       const store = tx.objectStore(STORE);
-      for (const item of items) store.put(item);
+      try { for (const item of items) store.put(item); }
+      catch (error) { tx.abort(); reject(error); return; }
       tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
+      tx.onerror = () => { if (tx.error?.name === 'QuotaExceededError') onQuotaExceeded(); reject(tx.error); };
       tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
     })
   };

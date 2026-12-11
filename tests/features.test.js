@@ -5,6 +5,8 @@ import { noteMatchesQuery } from '../src/features/search/search.js';
 import { createAttachmentRecord } from '../src/features/attachments/attachments.js';
 import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
+import { createDatabase } from '../src/database/indexeddb.js';
+import 'fake-indexeddb/auto';
 
 const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
 
@@ -48,6 +50,39 @@ test('JSON import creates fresh IDs, preserves attachments and rejects old backu
   const result = await parseImportFile(file('notes.json', payload), { makeId: () => 'new-id', now: 9 });
   assert.deepEqual(result, [{ id: 'new-id', title: 'Saved', body: 'Body', createdAt: 2, updatedAt: 3 }]);
   await assert.rejects(parseImportFile(file('backup.json', JSON.stringify({ format: 'notepad-complete-backup' }))), /not note imports/);
+});
+
+test('JSON attachment data URLs round-trip without fetch or external network access', async () => {
+  const note = { id: 'attachment-note', title: 'With file', body: '', attachments: [
+    { id: 'file-1', name: 'sample.txt', type: 'text/plain', blob: new Blob(['local data'], { type: 'text/plain' }), addedAt: 1 }
+  ] };
+  const exported = await serializeNote(note, 'json');
+  const imported = await parseImportFile(file('with-attachment.json', exported.data), { makeId: () => 'restored-id', now: 2 });
+  assert.equal(imported[0].attachments[0].blob.type, 'text/plain');
+  assert.equal(await imported[0].attachments[0].blob.text(), 'local data');
+});
+
+test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields', async () => {
+  const database = createDatabase();
+  try {
+    await database.open();
+    const legacy = {
+      id: 'legacy-note', title: 'Existing', body: 'Keep me', folder: 'Old folder',
+      pinned: true, createdAt: 1, updatedAt: 2,
+      attachments: [{ id: 'legacy-attachment', name: 'file.bin', blob: new Blob(['keep']) }]
+    };
+    await database.putNote(legacy);
+    const read = await database.getNote('legacy-note');
+    assert.equal(read.folder, 'Old folder');
+    assert.equal(read.attachments[0].name, 'file.bin');
+    assert.equal(await read.attachments[0].blob.text(), 'keep');
+    await database.putNotesBatch([{ id: 'batch-note', title: 'Batch', body: '', createdAt: 3, updatedAt: 3 }]);
+    assert.deepEqual((await database.allNotes()).map(note => note.id).sort(), ['batch-note', 'legacy-note']);
+    await database.deleteNote('batch-note');
+    assert.equal(await database.getNote('batch-note'), undefined);
+  } finally {
+    database.close();
+  }
 });
 
 test('export supports plain text, Markdown, escaped HTML and JSON', async () => {
