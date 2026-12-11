@@ -8,6 +8,7 @@ import { parseImportFile, serializeNote } from '../src/features/import-export/se
 import { createDatabase } from '../src/database/indexeddb.js';
 import 'fake-indexeddb/auto';
 import { createEditorHistory } from '../src/features/editor/history.js';
+import { createAutosaveController } from '../src/features/editor/autosave.js';
 
 const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
 
@@ -102,6 +103,55 @@ test('export supports plain text, Markdown, escaped HTML and JSON', async () => 
   assert.match((await serializeNote(note, 'html')).data, /&lt;script&gt;/);
   assert.match((await serializeNote(note, 'md')).data, /^# <Title>/);
   assert.equal(JSON.parse((await serializeNote(note, 'json')).data).id, 'n');
+});
+
+test('autosave serializes writes, preserves note metadata and records prior content', async () => {
+  let currentId = 'auto-1';
+  let values = { title: 'Updated title', body: 'Updated body' };
+  let note = { id: currentId, title: 'Old title', body: 'Old body', pinned: true, createdAt: 1, updatedAt: 2 };
+  const statuses = [];
+  const controller = createAutosaveController({
+    getCurrentId: () => currentId,
+    getValues: () => values,
+    getNote: async () => ({ ...note }),
+    putNote: async next => { note = next; },
+    onStatus: status => statuses.push(status)
+  });
+  assert.equal(await controller.flush(), true);
+  assert.equal(note.title, 'Updated title');
+  assert.equal(note.body, 'Updated body');
+  assert.equal(note.pinned, true);
+  assert.equal(note.history[0].title, 'Old title');
+  assert.equal(note.history[0].body, 'Old body');
+  assert.equal(statuses.at(-1), 'Tersimpan');
+});
+
+test('autosave debounce persists the latest editor values and reports failures', async () => {
+  let values = { title: 'First', body: 'one' };
+  let note = { id: 'auto-2', title: '', body: '' };
+  const controller = createAutosaveController({
+    getCurrentId: () => 'auto-2',
+    getValues: () => values,
+    getNote: async () => ({ ...note }),
+    putNote: async next => { note = next; },
+    delay: 5
+  });
+  controller.schedule();
+  values = { title: 'Latest', body: 'latest text' };
+  controller.schedule();
+  await new Promise(resolve => setTimeout(resolve, 15));
+  await controller.whenIdle();
+  assert.equal(note.title, 'Latest');
+  assert.equal(note.body, 'latest text');
+
+  const failed = createAutosaveController({
+    getCurrentId: () => 'auto-2',
+    getValues: () => values,
+    getNote: async () => ({ ...note }),
+    putNote: async () => { throw new Error('storage unavailable'); }
+  });
+  values = { title: 'Cannot save', body: 'failure' };
+  assert.equal(await failed.flush(), false);
 });
 
 test('editor history supports undo, redo, reset and bounded history', () => {
