@@ -134,15 +134,18 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
   
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('controllerchange', async () => {
-      if (window.__notepadUpdateReloading) return;
-      if (!editorView.hidden && !await ensureSaved()) {
-        showToast('Pembaruan ditunda karena catatan belum berhasil disimpan.');
-        return;
-      }
-      window.__notepadUpdateReloading = true;
-      window.location.reload();
-    });
+    const alreadyControlled = !!navigator.serviceWorker.controller;
+    if (alreadyControlled) {
+      navigator.serviceWorker.addEventListener('controllerchange', async () => {
+        if (window.__notepadUpdateReloading) return;
+        if (!editorView.hidden && !await ensureSaved()) {
+          showToast('Pembaruan ditunda karena catatan belum berhasil disimpan.');
+          return;
+        }
+        window.__notepadUpdateReloading = true;
+        window.location.reload();
+      });
+    }
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(error => console.error('Service worker registration failed', error));
     });
