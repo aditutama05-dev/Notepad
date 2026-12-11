@@ -133,7 +133,20 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
   document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('menu').hidden=true;if(!e.target.closest('.editor-menu-wrap'))$('editorMenu').hidden=true});
   
 
-  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (window.__notepadUpdateReloading) return;
+      if (!editorView.hidden && !await ensureSaved()) {
+        showToast('Pembaruan ditunda karena catatan belum berhasil disimpan.');
+        return;
+      }
+      window.__notepadUpdateReloading = true;
+      window.location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(error => console.error('Service worker registration failed', error));
+    });
+  }
   const savedFontSize=Number(preferences.get('notepad-font-size'));if(savedFontSize>=12&&savedFontSize<=32)bodyInput.style.fontSize=savedFontSize+'px';const savedLineHeight=Number(preferences.get('notepad-line-height'));if(savedLineHeight>=12&&savedLineHeight<=24)bodyInput.style.lineHeight=String(savedLineHeight/10);
   databaseReadyPromise = database.open().then(async()=>{databaseReady=true;const match=location.hash.match(/^#note=(.+)$/);if(match){const id=decodeURIComponent(match[1]);const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';updateLiveStats();renderAttachments(n.attachments||[]);resizeBody();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}renderList()}).catch(()=>{showToast('Browser tidak mendukung penyimpanan lokal yang dibutuhkan.')});
   window.notepadReady = databaseReadyPromise;
