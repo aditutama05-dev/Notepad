@@ -2,7 +2,7 @@ import { createDatabase } from './src/database/indexeddb.js';
 import { resetViewportZoom } from './src/core/viewport.js';
 import { parseImportFile, serializeNote } from './src/features/import-export/serialization.js';
 import { selectVisibleNotes } from './src/features/notes/collection.js';
-import { createAttachmentRecord } from './src/features/attachments/attachments.js';
+import { createAttachmentRecord, updateNoteAttachments } from './src/features/attachments/attachments.js';
 import { restoreTrashedNote } from './src/features/trash/trash.js';
 import { createEditorHistory } from './src/features/editor/history.js';
 import { createDialogController } from './src/ui/dialogs.js';
@@ -81,7 +81,7 @@ import { createAutosaveController } from './src/features/editor/autosave.js';
     stop.onclick=()=>{if(recorder.state!=='recording')return;recorder.stop()};
     cancel.onclick=()=>{canceled=true;if(recorder.state!=='inactive')recorder.stop();else{stream.getTracks().forEach(track=>track.stop());$('featureDialog').hidden=true}};
   }
-  async function addMediaFiles(files){if(!currentId||!files.length)return;try{const n=await getNote(currentId);if(!n)return;const attachments=n.attachments||[];for(const file of files){attachments.push(createAttachmentRecord(file))}await putNote({...n,attachments,updatedAt:Date.now()});renderAttachments(attachments);showToast(files.length+' media ditambahkan')}catch(e){showToast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Hapus lampiran atau buat cadangan.':'Media gagal disimpan')}}
+  async function addMediaFiles(files){if(!currentId||!files.length)return;try{if(!await ensureSaved())throw new Error('Pending note changes could not be saved');const id=currentId;const n=await getNote(id);if(!n)return;const attachments=[...(n.attachments||[])];for(const file of files){attachments.push(createAttachmentRecord(file))}const updated=updateNoteAttachments(n,attachments,{title:titleInput.value,body:bodyInput.value});await putNote(updated);if(currentId===id)renderAttachments(attachments);showToast(files.length+' media ditambahkan')}catch(e){showToast(e.name==='QuotaExceededError'?'Penyimpanan penuh. Hapus lampiran atau buat cadangan.':'Media gagal disimpan')}}
   const attachmentUrls=new Set();
   function renderAttachments(items){
     const root=$('attachments');
