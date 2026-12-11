@@ -96,6 +96,33 @@ test('JSON attachment data URLs round-trip without fetch or external network acc
   assert.equal(await imported[0].attachments[0].blob.text(), 'local data');
 });
 
+test('IndexedDB version upgrade preserves legacy notes and adds a missing index safely', async () => {
+  const legacyRequest = indexedDB.open('notepad-alpha', 1);
+  legacyRequest.onupgradeneeded = () => legacyRequest.result.createObjectStore('notes', { keyPath: 'id' });
+  const legacyDatabase = await new Promise((resolve, reject) => {
+    legacyRequest.onsuccess = () => resolve(legacyRequest.result);
+    legacyRequest.onerror = () => reject(legacyRequest.error);
+  });
+  const legacyNote = { id: 'v1-note', title: 'Legacy', body: 'Keep this', folder: 'Old folder', pinned: true };
+  const write = legacyDatabase.transaction('notes', 'readwrite');
+  write.objectStore('notes').put(legacyNote);
+  await new Promise((resolve, reject) => {
+    write.oncomplete = resolve;
+    write.onerror = () => reject(write.error);
+    write.onabort = () => reject(write.error);
+  });
+  legacyDatabase.close();
+
+  const database = createDatabase();
+  try {
+    const upgraded = await database.open();
+    assert.deepEqual(await database.getNote('v1-note'), legacyNote);
+    assert.equal(upgraded.transaction('notes', 'readonly').objectStore('notes').indexNames.contains('updatedAt'), true);
+  } finally {
+    database.close();
+  }
+});
+
 test('IndexedDB open is shared across concurrent callers and can reopen after close', async () => {
   const database = createDatabase();
   const [first, second] = await Promise.all([database.open(), database.open()]);
