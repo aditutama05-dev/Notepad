@@ -6,11 +6,25 @@ import { createAttachmentRecord, updateNoteAttachments } from '../src/features/a
 import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
 import { createDatabase } from '../src/database/indexeddb.js';
+import { createPreferenceStore } from '../src/core/preferences.js';
 import 'fake-indexeddb/auto';
 import { createEditorHistory } from '../src/features/editor/history.js';
 import { createAutosaveController } from '../src/features/editor/autosave.js';
 
 const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
+
+test('preference storage tolerates unavailable and throwing browser storage', () => {
+  const unavailable = createPreferenceStore(() => { throw new DOMException('Blocked', 'SecurityError'); });
+  assert.equal(unavailable.get('font-size'), null);
+  assert.equal(unavailable.set('font-size', 18), false);
+  const values = new Map();
+  const available = createPreferenceStore(() => ({
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value)
+  }));
+  assert.equal(available.set('font-size', 18), true);
+  assert.equal(available.get('font-size'), '18');
+});
 
 test('search and collection filter preserve pinned-first and date sorting', () => {
   const notes = [
