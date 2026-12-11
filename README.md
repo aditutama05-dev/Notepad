@@ -24,15 +24,15 @@ Jangan hapus data situs/browser jika ingin mempertahankan catatan lokal.
 ## Arsitektur
 
 - `app.js`: entry point dan pengikatan interaksi aplikasi.
-- `src/database/`: akses IndexedDB dengan skema kompatibel.
 - `src/core/`: perilaku inti lintas layar.
 - `src/database/`: koneksi, transaksi, dan kompatibilitas IndexedDB.
 - `src/features/notes/`: pemilihan, penyaringan, dan pengurutan catatan.
 - `src/features/search/`: normalisasi dan pencocokan pencarian.
-- `src/features/editor/`: riwayat undo/redo editor.
+- `src/features/editor/`: autosave berurutan, pemulihan kegagalan simpan, dan riwayat undo/redo.
 - `src/features/trash/`: pemulihan catatan terhapus.
-- `src/features/attachments/`: pembentukan data lampiran.
+- `src/features/attachments/`: pembentukan data, pembaruan aman, rendering media, dan pengelolaan URL Blob.
 - `src/features/import-export/`: parsing impor dan serialisasi ekspor.
+- `src/ui/`: dialog konfirmasi dan input.
 - `styles.css`: stylesheet aplikasi.
 - `tests/`: pengujian modul, database, kompatibilitas, dan browser mobile/desktop.
 
