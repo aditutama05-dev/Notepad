@@ -5,6 +5,7 @@ import { noteMatchesQuery } from '../src/features/search/search.js';
 import { createAttachmentRecord, updateNoteAttachments } from '../src/features/attachments/attachments.js';
 import { restoreTrashedNote } from '../src/features/trash/trash.js';
 import { parseImportFile, serializeNote } from '../src/features/import-export/serialization.js';
+import { createNoteDownloader } from '../src/features/import-export/download.js';
 import { createDatabase } from '../src/database/indexeddb.js';
 import { createPreferenceStore } from '../src/core/preferences.js';
 import 'fake-indexeddb/auto';
@@ -142,6 +143,52 @@ test('IndexedDB reads, writes, batches, deletes and preserves legacy note fields
   } finally {
     database.close();
   }
+});
+
+test('note downloader creates safe filenames, downloads supported formats and revokes object URLs', async () => {
+  const downloads = [];
+  const revoked = [];
+  const messages = [];
+  const anchors = [];
+  const documentRef = {
+    body: { append: anchor => anchors.push(anchor) },
+    createElement: () => ({
+      click() { downloads.push({ href: this.href, filename: this.download }); },
+      remove() { this.removed = true; }
+    })
+  };
+  const urlApi = {
+    createObjectURL: blob => 'blob:test-' + downloads.length,
+    revokeObjectURL: url => revoked.push(url)
+  };
+  const notes = new Map([
+    ['one', { id: 'one', title: 'A/B: unsafe?', body: 'one' }],
+    ['two', { id: 'two', title: 'Second', body: 'two' }]
+  ]);
+  const downloader = createNoteDownloader({
+    getNote: async id => notes.get(id),
+    serializeNote: async note => ({ data: note.body, mime: 'text/plain', extension: 'txt' }),
+    askText: async () => 'TXT',
+    showToast: message => messages.push(message),
+    documentRef,
+    urlApi,
+    pause: async () => {}
+  });
+  assert.equal(await downloader.downloadNotes(['one', 'missing', 'two']), true);
+  assert.deepEqual(downloads.map(item => item.filename), ['A_B_ unsafe_.txt', 'Second.txt']);
+  assert.equal(anchors.length, 2);
+  assert.ok(anchors.every(anchor => anchor.removed));
+  assert.deepEqual(messages, ['2 catatan diunduh']);
+
+  const unsupported = createNoteDownloader({
+    getNote: async () => notes.get('one'),
+    serializeNote: async () => { throw new Error('must not serialize'); },
+    askText: async () => 'PDF',
+    showToast: message => messages.push(message),
+    documentRef, urlApi
+  });
+  assert.equal(await unsupported.downloadNotes(['one']), false);
+  assert.equal(messages.at(-1), 'Format tidak tersedia');
 });
 
 test('export supports plain text, Markdown, escaped HTML and JSON', async () => {
