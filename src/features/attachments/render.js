@@ -6,9 +6,9 @@ export function createAttachmentRenderer({ $, getNote, putNote, getCurrentId, se
 
   async function mutateAttachments(transform) {
     const id = getCurrentId();
-    if (!id || !await ensureSaved()) return null;
+    if (!id || !await ensureSaved() || getCurrentId() !== id) return null;
     const note = await getNote(id);
-    if (!note) return null;
+    if (!note || getCurrentId() !== id) return null;
     const next = transform([...(note.attachments || [])]);
     await putNote(updateNoteAttachments(note, next, getEditorValues()));
     return { id, attachments: next };
