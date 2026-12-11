@@ -9,7 +9,7 @@ export function createNoteDownloader({
 }) {
   function safeFilename(value) {
     const cleaned = String(value || 'catatan')
-      .replace(/[\\/:*?"<>|\\u0000-\\u001f]/g, '_')
+      .replace(/[\\/:*?"<>|\\x00-\\x1f]/g, '_')
       .replace(/[. ]+$/g, '')
       .trim();
     return cleaned || 'catatan';
