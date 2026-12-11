@@ -8,3 +8,13 @@ export function createAttachmentRecord(file, makeId = () => crypto.randomUUID(),
     addedAt: now
   };
 }
+
+export function updateNoteAttachments(note, attachments, editorValues, now = Date.now()) {
+  if (!note || typeof note !== 'object' || !note.id) throw new TypeError('A stored note is required');
+  return {
+    ...note,
+    ...(editorValues ? { title: String(editorValues.title ?? ''), body: String(editorValues.body ?? '') } : {}),
+    attachments,
+    updatedAt: now
+  };
+}
