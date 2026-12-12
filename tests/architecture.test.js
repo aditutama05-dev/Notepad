@@ -55,6 +55,9 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /alreadyControlled/);
   assert.match(app, /controllerchange/);
   assert.match(app, /Pembaruan ditunda karena catatan belum berhasil disimpan/);
+  assert.match(app, /let editorOpenSequence=0/);
+  assert.match(app, /requestSequence!==editorOpenSequence/);
+  assert.match(app, /editorOpenSequence\+\+/);
   assert.match(app, /createNoteImporter/);
   assert.match(app, /formatWritingStats/);
   assert.doesNotMatch(app, /saveQueue|saveTimer/);
