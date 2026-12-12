@@ -20,6 +20,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(html, /type="module" src="\.\/app\.js"/);
   assert.match(html, /\.\/styles\.css/);
   assert.match(html, /\.\/manifest\.webmanifest/);
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="featureTitle"/);
   const importPicker = html.match(/<input id="importFile"[^>]+>/)?.[0] || '';
   assert.ok(importPicker.includes('.json') && importPicker.includes('.rtf') && importPicker.includes('.csv'));
   assert.match(importPicker, /\.pdf/);
