@@ -1,6 +1,10 @@
 const DB_NAME = 'notepad-alpha';
 const STORE = 'notes';
 
+function notifyDatabaseChange() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('notepad:database-change'));
+}
+
 export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
   let connection = null;
   let opening = null;
@@ -51,7 +55,7 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
     request.onerror = () => {
       if (request.error?.name === 'QuotaExceededError') onQuotaExceeded();
     };
-    tx.oncomplete = () => { settled = true; resolve(result); };
+    tx.oncomplete = () => { settled = true; if (mode === 'readwrite') notifyDatabaseChange(); resolve(result); };
     tx.onerror = () => { if (!settled) reject(tx.error || request.error); };
     tx.onabort = () => { if (!settled) reject(tx.error || request.error || new Error('Database transaction aborted')); };
   });
@@ -68,7 +72,7 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
       const store = tx.objectStore(STORE);
       try { for (const item of items) store.put(item); }
       catch (error) { if (error?.name === 'QuotaExceededError') onQuotaExceeded(); tx.abort(); reject(error); return; }
-      tx.oncomplete = () => resolve(true);
+      tx.oncomplete = () => { notifyDatabaseChange(); resolve(true); };
       tx.onerror = () => { if (tx.error?.name === 'QuotaExceededError') onQuotaExceeded(); reject(tx.error); };
       tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
     }),
