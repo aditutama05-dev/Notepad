@@ -82,7 +82,7 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
       const store = tx.objectStore(STORE);
       try { for (const id of ids) store.delete(id); }
       catch (error) { try { tx.abort(); } catch {} reject(error); return; }
-      tx.oncomplete = () => resolve(true);
+      tx.oncomplete = () => { notifyDatabaseChange(); resolve(true); };
       tx.onerror = () => reject(tx.error || new Error('Database transaction failed'));
       tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
     })
