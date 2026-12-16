@@ -10,7 +10,7 @@ test('database module preserves the established user database and schema', async
   assert.match(source, /STORE\s*=\s*'notes'/);
   assert.match(source, /indexedDB\.open\(DB_NAME,\s*2\)/);
   assert.match(source, /keyPath:\s*'id'/);
-  for (const operation of ['allNotes', 'getNote', 'putNote', 'deleteNote', 'putNotesBatch', 'deleteNotesBatch']) {
+  for (const operation of ['allNotes', 'getNote', 'putNote', 'deleteNote', 'putNotesBatch', 'deleteNotesBatch', 'replaceNotesBatch']) {
     assert.match(source, new RegExp(operation + ':'));
   }
 });
@@ -51,6 +51,8 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(noteRenderer, /renderSequence/);
   assert.match(noteRenderer, /event.key !== 'Enter' && event.key !== ' '/);
   assert.match(app, /createAutosaveController/);
+  assert.match(app, /createGoogleDriveBackup/);
+  assert.match(app, /cloudBackup\\.resume\\(\\)/);
   assert.match(app, /createNoteDownloader/);
   assert.match(app, /alreadyControlled/);
   assert.match(app, /controllerchange/);
@@ -86,6 +88,9 @@ test('Google Drive backup is isolated in appDataFolder and validates restores', 
   assert.match(cloud, /Cadangan berisi catatan; upload kosong diblokir/);
   assert.match(database, /notepad:database-change/);
   assert.match(config, /GOOGLE_OAUTH_CLIENT_ID/);
+  assert.match(cloud, /restoreCloudOverLocal/);
+  assert.match(cloud, /useLocalAsCloud/);
+  assert.match(cloud, /conflicted \\|\\| suppressChanges/);
   assert.doesNotMatch(cloud, /localStorage\\.setItem\\([^,]*(token|access)/i);
 });
 
