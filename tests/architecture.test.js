@@ -90,7 +90,7 @@ test('Google Drive backup is isolated in appDataFolder and validates restores', 
   assert.match(config, /GOOGLE_OAUTH_CLIENT_ID/);
   assert.match(cloud, /restoreCloudOverLocal/);
   assert.match(cloud, /useLocalAsCloud/);
-  assert.match(cloud, /conflicted \\|\\| suppressChanges/);
+  assert.match(cloud, /suppressChanges \\|\\| conflicted/);
   assert.doesNotMatch(cloud, /localStorage\\.setItem\\([^,]*(token|access)/i);
 });
 
