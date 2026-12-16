@@ -123,10 +123,22 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     });
   }
 
-  async function api(path, options = {}, token = accessToken) {
-    const response = await fetch('https://www.googleapis.com/drive/v3/' + path, {
-      ...options, headers: { Authorization: 'Bearer ' + token, ...(options.headers || {}) }
+  async function authorizedFetch(url, options = {}) {
+    let token = accessToken || await getToken(false);
+    const send = currentToken => fetch(url, {
+      ...options, headers: { ...(options.headers || {}), Authorization: 'Bearer ' + currentToken }
     });
+    let response = await send(token);
+    if (response.status === 401) {
+      accessToken = null;
+      token = await getToken(false);
+      response = await send(token);
+    }
+    return response;
+  }
+
+  async function api(path, options = {}) {
+    const response = await authorizedFetch('https://www.googleapis.com/drive/v3/' + path, options);
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       const error = new Error('Google Drive: ' + response.status + ' ' + detail.slice(0, 240));
@@ -150,9 +162,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
   async function downloadBackup() {
     if (!fileId) await findBackup();
     if (!fileId) return null;
-    const response = await fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', {
-      headers: { Authorization: 'Bearer ' + accessToken }
-    });
+    const response = await authorizedFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media');
     if (!response.ok) throw new Error('Cadangan Google Drive tidak dapat diunduh (' + response.status + ')');
     const payload = await validateBackup(await response.json());
     return payload;
@@ -177,9 +187,9 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     const endpoint = fileId
       ? 'https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=multipart'
       : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-    const response = await fetch(endpoint, {
+    const response = await authorizedFetch(endpoint, {
       method: fileId ? 'PATCH' : 'POST',
-      headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'multipart/related; boundary=' + boundary },
+      headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
       body: multipart
     });
     if (!response.ok) {
