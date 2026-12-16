@@ -82,6 +82,7 @@ test('Google Drive backup is isolated in appDataFolder and validates restores', 
   assert.match(cloud, /drive\\.appdata/);
   assert.match(cloud, /spaces=appDataFolder/);
   assert.match(cloud, /method: fileId \\? 'PATCH' : 'POST'/);
+  assert.match(cloud, /uploadType=resumable/);
   assert.match(cloud, /validateBackup/);
   assert.match(cloud, /SHA-256/);
   assert.match(cloud, /local-data-exists/);
