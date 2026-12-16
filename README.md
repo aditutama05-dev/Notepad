@@ -39,7 +39,7 @@ Notepad menyediakan integrasi Google Drive menggunakan folder data aplikasi priv
 
 OAuth memakai scope `drive.appdata`, bukan akses seluruh file Drive. Access token hanya disimpan di memori halaman dan tidak ditulis ke IndexedDB/localStorage. Karena itu, setelah browser dimulai ulang atau token kedaluwarsa, aplikasi mungkin meminta pengguna menghubungkan Google kembali. Setelah data situs dihapus, Client ID tetap tersedia hanya jika sudah diisi permanen pada file konfigurasi di atas; otorisasi Google tetap dapat meminta interaksi pengguna. Pemulihan tanpa login/otorisasi ulang tidak dapat dijamin oleh browser.
 
-Kuota penyimpanan mengikuti kuota Google Drive akun pengguna. Lampiran besar dapat membuat file cadangan besar dan gagal bila kuota habis. Jangan hapus data situs sebelum status cadangan menunjukkan berhasil.
+Pengunggahan menggunakan sesi resumable Google Drive agar arsip lampiran besar tidak dibatasi pada satu permintaan multipart. Kuota penyimpanan mengikuti kuota Google Drive akun pengguna. Lampiran besar dapat membuat file cadangan besar dan gagal bila kuota habis. Jangan hapus data situs sebelum status cadangan menunjukkan berhasil.
 
 ## Arsitektur
 
