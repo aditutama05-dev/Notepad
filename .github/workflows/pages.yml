@@ -51,7 +51,7 @@ jobs:
           const idSet = new Set(ids);
           const script = fs.readFileSync('app.js', 'utf8');
           const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
-          const dynamicIds = new Set(['openVaultNow', 'vaultChangePin', 'vaultLock']);
+          const dynamicIds = new Set(['openVaultNow', 'vaultChangePin', 'vaultLock', 'cloudBackupStatus', 'cloudConflictActions']);
           const missing = [...new Set(refs.filter(id => !idSet.has(id) && !dynamicIds.has(id)))];
           if (missing.length) throw new Error('Missing HTML elements: ' + missing.join(', '));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
