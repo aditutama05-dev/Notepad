@@ -98,6 +98,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
   let suppressChanges = false;
   let lastRemoteModified = null;
   let connected = false;
+  let conflicted = false;
 
   const status = (state, message = '') => onStatus({ state, message });
   const clientId = () => String(getClientId() || '').trim();
@@ -215,8 +216,9 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     return { restored: true, count: notes.length };
   }
 
-  async function backupNow() {
+  async function backupNow({ force = false } = {}) {
     if (!connected || !accessToken) throw new Error('Google Drive belum terhubung');
+    if (conflicted && !force) throw new Error('Konflik data harus diselesaikan sebelum pencadangan dilanjutkan');
     const notes = await database.allNotes();
     if (!notes.length) {
       const existing = await downloadBackup();
@@ -227,8 +229,30 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     status('synced', 'Cadangan diperbarui · ' + new Date().toLocaleString('id-ID'));
   }
 
+
+  async function useLocalAsCloud() {
+    if (!connected || !accessToken) throw new Error('Google Drive belum terhubung');
+    status('uploading', 'Mengganti cadangan cloud dengan data perangkat ini…');
+    await backupNow({ force: true });
+    conflicted = false;
+    status('synced', 'Cadangan cloud diperbarui dari perangkat ini');
+  }
+
+  async function restoreCloudOverLocal() {
+    if (!connected || !accessToken) throw new Error('Google Drive belum terhubung');
+    const backup = await downloadBackup();
+    if (!backup) throw new Error('Cadangan cloud tidak ditemukan');
+    const notes = await decodeNotes(backup.notes);
+    suppressChanges = true;
+    try { await database.replaceNotesBatch(notes); }
+    finally { suppressChanges = false; }
+    conflicted = false;
+    onRestore(notes.length);
+    status('restored', notes.length + ' catatan dipulihkan dari cloud');
+  }
+
   function scheduleBackup() {
-    if (!connected || suppressChanges) return;
+    if (!connected || suppressChanges || conflicted) return;
     clearTimeout(debounceTimer);
     status('pending', 'Ada perubahan yang menunggu pencadangan');
     debounceTimer = setTimeout(() => {
@@ -252,7 +276,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
       const backup = await downloadBackup();
       if (backup && backup.notes.length) {
         if (!backup.notes.length) await backupNow();
-        else if (!revisionsMatch(local, backup.notes)) status('conflict', 'Data lokal dan cloud berbeda. Cadangan tidak ditimpa otomatis.');
+        else if (!revisionsMatch(local, backup.notes)) { conflicted = true; status('conflict', 'Data lokal dan cloud berbeda. Pilih sumber data yang akan dipertahankan.'); }
         else status('ready', 'Google Drive terhubung.');
       } else status('ready', 'Google Drive terhubung.');
     } else {
@@ -278,7 +302,8 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
         const backup = await downloadBackup();
         if (backup?.notes?.length) {
           if (!revisionsMatch(local, backup.notes)) {
-            status('conflict', 'Data lokal dan cloud berbeda. Cadangan tidak ditimpa otomatis.');
+            conflicted = true;
+            status('conflict', 'Data lokal dan cloud berbeda. Pilih sumber data yang akan dipertahankan.');
             return false;
           }
         } else if (local.length) await backupNow();
@@ -296,7 +321,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
   const onDatabaseChange = () => scheduleBackup();
   window.addEventListener('notepad:database-change', onDatabaseChange);
   return {
-    connect, resume, backupNow, restoreIfEmpty,
+    connect, resume, backupNow, restoreIfEmpty, useLocalAsCloud, restoreCloudOverLocal,
     disconnect() { accessToken = null; connected = false; status('disconnected', 'Google Drive tidak terhubung'); },
     destroy() { clearTimeout(debounceTimer); window.removeEventListener('notepad:database-change', onDatabaseChange); window.removeEventListener('online', scheduleBackup); },
     get connected() { return connected; }
