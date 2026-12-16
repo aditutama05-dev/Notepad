@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="theme-color" content="#14233f">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="description" content="Notepad — catatan sederhana dan cepat di browser.">
@@ -22,7 +22,7 @@
         <div class="menu-wrap">
           <button id="menuButton" class="icon-btn" aria-label="Buka menu" aria-expanded="false">⋮</button>
           <nav id="menu" class="menu" hidden>
-            <button id="sortAction">Urutkan: Terbaru</button>
+            <button id="cloudBackupAction">Cadangan Cloud</button><button id="sortAction">Urutkan: Terbaru</button>
             <button id="importAction">Import Catatan</button><button id="homeDownloadAction">Unduh Catatan</button><button id="showTrashAction">Keranjang Sampah</button><button id="deleteAllAction" class="danger">Hapus</button>
           </nav>
         </div>
