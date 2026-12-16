@@ -102,6 +102,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
 
   const status = (state, message = '') => onStatus({ state, message });
   const clientId = () => String(getClientId() || '').trim();
+  const lastBackupLabel = () => lastRemoteModified ? new Date(lastRemoteModified).toLocaleString('id-ID') : 'belum ada';
 
   async function getToken(interactive = false) {
     if (!clientId()) throw new Error('Google OAuth Client ID belum dikonfigurasi');
@@ -154,8 +155,11 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     if (result.files?.length > 1) {
       const sorted = result.files.sort((a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime));
       fileId = sorted[0].id;
-    } else fileId = result.files?.[0]?.id || null;
-    lastRemoteModified = result.files?.[0]?.modifiedTime || null;
+      lastRemoteModified = sorted[0].modifiedTime || null;
+    } else {
+      fileId = result.files?.[0]?.id || null;
+      lastRemoteModified = result.files?.[0]?.modifiedTime || null;
+    }
     return fileId;
   }
 
@@ -290,7 +294,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
           status('conflict', 'Data lokal dan cloud berbeda. Pilih sumber data yang akan dipertahankan.');
         } else {
           conflicted = false;
-          status('ready', 'Google Drive terhubung.');
+          status('ready', 'Google Drive terhubung · cadangan terakhir: ' + lastBackupLabel());
         }
       } else if (backup) {
         conflicted = false;
@@ -325,7 +329,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
           }
         } else if (local.length) await backupNow();
         conflicted = false;
-        status('ready', 'Google Drive terhubung');
+        status('ready', 'Google Drive terhubung · cadangan terakhir: ' + lastBackupLabel());
       } else await backupNow();
       window.addEventListener('online', scheduleBackup);
       return true;
