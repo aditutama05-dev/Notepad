@@ -137,11 +137,10 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
 
   async function findBackup() {
     const query = encodeURIComponent("name='" + BACKUP_NAME + "' and trashed=false");
-    const result = await api('files?spaces=appDataFolder&q=' + query + '&fields=files(id,name,modifiedTime,etag)&pageSize=10');
+    const result = await api('files?spaces=appDataFolder&q=' + query + '&fields=files(id,name,modifiedTime)&pageSize=10');
     if (result.files?.length > 1) {
       const sorted = result.files.sort((a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime));
       fileId = sorted[0].id;
-      for (const duplicate of sorted.slice(1)) await api('files/' + duplicate.id, { method: 'DELETE' });
     } else fileId = result.files?.[0]?.id || null;
     lastRemoteModified = result.files?.[0]?.modifiedTime || null;
     return fileId;
@@ -194,6 +193,15 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     return result;
   }
 
+  function revisionsMatch(local, remote) {
+    if (local.length !== remote.length) return false;
+    const remoteById = new Map(remote.map(note => [note.id, note]));
+    return local.every(note => {
+      const cloud = remoteById.get(note.id);
+      return cloud && Number(cloud.updatedAt || cloud.createdAt || 0) === Number(note.updatedAt || note.createdAt || 0);
+    });
+  }
+
   async function restoreIfEmpty() {
     const local = await database.allNotes();
     if (local.length) return { restored: false, reason: 'local-data-exists' };
@@ -243,10 +251,8 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     } else if (fileId) {
       const backup = await downloadBackup();
       if (backup && backup.notes.length) {
-        const localIds = new Set(local.map(note => note.id));
-        const remoteIds = new Set(backup.notes.map(note => note.id));
-        const mismatch = local.length !== backup.notes.length || local.some(note => !remoteIds.has(note.id));
-        if (mismatch) status('conflict', 'Data lokal dan cloud berbeda. Cadangan tidak ditimpa otomatis.');
+        if (!backup.notes.length) await backupNow();
+        else if (!revisionsMatch(local, backup.notes)) status('conflict', 'Data lokal dan cloud berbeda. Cadangan tidak ditimpa otomatis.');
         else status('ready', 'Google Drive terhubung.');
       } else status('ready', 'Google Drive terhubung.');
     } else {
@@ -271,12 +277,11 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
       } else if (fileId) {
         const backup = await downloadBackup();
         if (backup?.notes?.length) {
-          const remoteIds = new Set(backup.notes.map(note => note.id));
-          if (local.length !== backup.notes.length || local.some(note => !remoteIds.has(note.id))) {
-            status('conflict', 'Data lokal dan cloud berbeda. Hubungkan Drive untuk menyelesaikan konflik.');
+          if (!revisionsMatch(local, backup.notes)) {
+            status('conflict', 'Data lokal dan cloud berbeda. Cadangan tidak ditimpa otomatis.');
             return false;
           }
-        }
+        } else if (local.length) await backupNow();
         status('ready', 'Google Drive terhubung');
       } else await backupNow();
       window.addEventListener('online', scheduleBackup);
