@@ -48,12 +48,16 @@ import { GOOGLE_OAUTH_CLIENT_ID } from './src/features/cloud/config.js';
   const {downloadNotes}=createNoteDownloader({getNote,serializeNote,askText,showToast});
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const renderList=createNoteListRenderer({allNotes,selectVisibleNotes,notesList,emptyState,$,selectedIds,dateText,putNote,restoreTrashedNote,showToast,askConfirm,deleteNote,renderDeleteBar:()=>renderDeleteBar(),openEditor:id=>openEditor(id),getListFilter:()=>listFilter,getSortNewest:()=>sortNewest,isDeleteMode:()=>deleteMode,setDeleteMode:value=>{deleteMode=value},setSelectionAction:value=>{selectionAction=value}});
+  let cloudStatusState = { state: 'setup', message: 'Belum terhubung' };
   const cloudBackup = createGoogleDriveBackup({
     database,
     getClientId: () => GOOGLE_OAUTH_CLIENT_ID || localStorage.getItem('notepad-google-client-id') || '',
     onStatus: ({state,message}) => {
+      cloudStatusState = { state, message };
       const target = $('cloudBackupStatus');
       if (target) target.textContent = message || state;
+      const actions = $('cloudConflictActions');
+      if (actions) actions.hidden = state !== 'conflict';
       if (state === 'error' || state === 'conflict') console.warn('Notepad cloud backup:', state, message);
     },
     onRestore: count => { showToast(count + ' catatan dipulihkan dari Google Drive'); renderList(); }
@@ -136,9 +140,20 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
     feature('Cadangan Cloud',
       '<p>Cadangan otomatis pribadi di Google Drive (folder data aplikasi). Catatan dan lampiran dicadangkan ke satu file yang diperbarui.</p>'+
       '<label for="cloudClientId">Google OAuth Client ID</label><input id="cloudClientId" class="search" type="text" autocomplete="off" spellcheck="false" placeholder="xxxxx.apps.googleusercontent.com" value="'+escapeHtml(configured)+'">'+
-      '<p id="cloudBackupStatus" role="status">Status: belum terhubung</p>'+
+      '<p id="cloudBackupStatus" role="status"></p>'+
       '<div class="history-list"><button class="history-item" id="cloudConnectButton">Hubungkan / Pulihkan Google Drive</button></div>'+
+      '<div id="cloudConflictActions" class="history-list" hidden><p>Perubahan lokal dan cloud berbeda. Pilih satu sumber secara sadar:</p><button class="history-item" id="cloudKeepLocal">Gunakan data perangkat ini untuk mengganti cadangan cloud</button><button class="history-item" id="cloudKeepRemote">Pulihkan data cloud dan ganti data perangkat ini</button></div>'+
       '<p>Client ID adalah konfigurasi publik, bukan client secret. Untuk pemulihan setelah data browser dihapus, masukkan Client ID yang sama atau tetapkan permanen di src/features/cloud/config.js.</p>');
+    $('featureBody').querySelector('#cloudBackupStatus').textContent = cloudStatusState.message;
+    $('featureBody').querySelector('#cloudConflictActions').hidden = cloudStatusState.state !== 'conflict';
+    $('featureBody').querySelector('#cloudKeepLocal').addEventListener('click',async()=>{
+      if(!await askConfirm('Ganti cadangan cloud dengan seluruh data perangkat ini?'))return;
+      try{await cloudBackup.useLocalAsCloud()}catch(error){showToast(error.message||'Pembaruan cadangan gagal')}
+    });
+    $('featureBody').querySelector('#cloudKeepRemote').addEventListener('click',async()=>{
+      if(!await askConfirm('Ganti seluruh data perangkat ini dengan isi cadangan cloud?'))return;
+      try{await cloudBackup.restoreCloudOverLocal();}catch(error){showToast(error.message||'Pemulihan cloud gagal')}
+    });
     $('featureBody').querySelector('#cloudConnectButton').addEventListener('click',async()=>{
       const value=$('featureBody').querySelector('#cloudClientId').value.trim();
       if(value) localStorage.setItem('notepad-google-client-id',value);
