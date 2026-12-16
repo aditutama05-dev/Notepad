@@ -92,7 +92,7 @@ test('Google Drive backup is isolated in appDataFolder and validates restores', 
   assert.match(cloud, /restoreCloudOverLocal/);
   assert.match(cloud, /useLocalAsCloud/);
   assert.match(cloud, /suppressChanges \\|\\| conflicted/);
-  assert.doesNotMatch(cloud, /localStorage\\.setItem\\([^,]*(token|access)/i);
+  assert.doesNotMatch(cloud, /localStorage/i);
 });
 
 test('security policy describes the browser-only product without obsolete Android signing requirements', async () => {
