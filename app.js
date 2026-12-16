@@ -13,6 +13,8 @@ import { createDialogController } from './src/ui/dialogs.js';
 import { createNoteListRenderer } from './src/features/notes/render.js';
 import { createAutosaveController } from './src/features/editor/autosave.js';
 import { formatWritingStats } from './src/features/editor/stats.js';
+import { createGoogleDriveBackup } from './src/features/cloud/google-drive-backup.js';
+import { GOOGLE_OAUTH_CLIENT_ID } from './src/features/cloud/config.js';
 
 (() => {
   'use strict';
@@ -46,6 +48,16 @@ import { formatWritingStats } from './src/features/editor/stats.js';
   const {downloadNotes}=createNoteDownloader({getNote,serializeNote,askText,showToast});
   const dateText=ts=>new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts));
   const renderList=createNoteListRenderer({allNotes,selectVisibleNotes,notesList,emptyState,$,selectedIds,dateText,putNote,restoreTrashedNote,showToast,askConfirm,deleteNote,renderDeleteBar:()=>renderDeleteBar(),openEditor:id=>openEditor(id),getListFilter:()=>listFilter,getSortNewest:()=>sortNewest,isDeleteMode:()=>deleteMode,setDeleteMode:value=>{deleteMode=value},setSelectionAction:value=>{selectionAction=value}});
+  const cloudBackup = createGoogleDriveBackup({
+    database,
+    getClientId: () => GOOGLE_OAUTH_CLIENT_ID || localStorage.getItem('notepad-google-client-id') || '',
+    onStatus: ({state,message}) => {
+      const target = $('cloudBackupStatus');
+      if (target) target.textContent = message || state;
+      if (state === 'error' || state === 'conflict') console.warn('Notepad cloud backup:', state, message);
+    },
+    onRestore: count => { showToast(count + ' catatan dipulihkan dari Google Drive'); renderList(); }
+  });
   const escapeHtml=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
   let editorOpenSequence=0;
   function showList(){editorOpenSequence++;renderAttachments.dispose();document.body.classList.remove('focus-mode');$('exitFocusButton').hidden=true;resetViewportZoom();editorView.hidden=true;listView.hidden=false;currentId=null;history.replaceState({notepadHome:true},'',location.pathname+location.search);renderList()}
@@ -118,6 +130,25 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
   function beginSelectionAction(action){if(listFilter==='trash'){showToast('Aksi ini hanya tersedia untuk catatan di beranda');return}history.pushState({notepadLayer:'selection'},'',location.pathname+location.search);selectionAction=action;deleteMode=true;selectedIds.clear();$('menu').hidden=true;$('deleteAllAction').textContent='Batal';renderDeleteBar();renderList();showToast(action==='download'?'Pilih catatan yang akan diunduh':'Pilih catatan yang akan dihapus')}
   $('homeDownloadAction').addEventListener('click',()=>beginSelectionAction('download'));
   $('sortAction').addEventListener('click',()=>{sortNewest=!sortNewest;$('sortAction').textContent='Urutkan: '+(sortNewest?'Terbaru':'Terlama');$('menu').hidden=true;renderList()});
+  $('cloudBackupAction').addEventListener('click',()=>{
+    $('menu').hidden=true;
+    const configured = GOOGLE_OAUTH_CLIENT_ID || localStorage.getItem('notepad-google-client-id') || '';
+    feature('Cadangan Cloud',
+      '<p>Cadangan otomatis pribadi di Google Drive (folder data aplikasi). Catatan dan lampiran dicadangkan ke satu file yang diperbarui.</p>'+
+      '<label for="cloudClientId">Google OAuth Client ID</label><input id="cloudClientId" class="search" type="text" autocomplete="off" spellcheck="false" placeholder="xxxxx.apps.googleusercontent.com" value="'+escapeHtml(configured)+'">'+
+      '<p id="cloudBackupStatus" role="status">Status: belum terhubung</p>'+
+      '<div class="history-list"><button class="history-item" id="cloudConnectButton">Hubungkan / Pulihkan Google Drive</button></div>'+
+      '<p>Client ID adalah konfigurasi publik, bukan client secret. Untuk pemulihan setelah data browser dihapus, masukkan Client ID yang sama atau tetapkan permanen di src/features/cloud/config.js.</p>');
+    $('featureBody').querySelector('#cloudConnectButton').addEventListener('click',async()=>{
+      const value=$('featureBody').querySelector('#cloudClientId').value.trim();
+      if(value) localStorage.setItem('notepad-google-client-id',value);
+      const button=$('featureBody').querySelector('#cloudConnectButton');
+      button.disabled=true;
+      try { await cloudBackup.connect(); }
+      catch(error) { const target=$('featureBody').querySelector('#cloudBackupStatus'); if(target)target.textContent=error.message||'Google Drive gagal dihubungkan'; }
+      finally { button.disabled=false; }
+    });
+  });
   $('importAction').addEventListener('click',()=>{$('menu').hidden=true;$('importFile').click()});
   $('importFile').addEventListener('change',async e=>{
     try {
@@ -152,6 +183,6 @@ $('featureClose').addEventListener('click',()=>$('featureDialog').hidden=true);
     });
   }
   const savedFontSize=Number(preferences.get('notepad-font-size'));if(savedFontSize>=12&&savedFontSize<=32)bodyInput.style.fontSize=savedFontSize+'px';const savedLineHeight=Number(preferences.get('notepad-line-height'));if(savedLineHeight>=12&&savedLineHeight<=24)bodyInput.style.lineHeight=String(savedLineHeight/10);
-  databaseReadyPromise = database.open().then(async()=>{databaseReady=true;const match=location.hash.match(/^#note=(.+)$/);if(match){let id=null;try{id=decodeURIComponent(match[1])}catch{}if(id){const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';editorHistory.reset(titleInput.value,bodyInput.value);selectedAttachmentIds.clear();attachmentSelectMode=false;$('deleteButton').hidden=!!n.trashed;saveStatus.textContent='';updateLiveStats();renderAttachments(n.attachments||[]);resizeBody();await syncEditorHeader();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}}renderList()}).catch(error=>{console.error('Database initialization failed',error);showToast('Penyimpanan lokal gagal dibuka. Data catatan tidak dihapus.')});
+  databaseReadyPromise = database.open().then(async()=>{databaseReady=true;await cloudBackup.resume();const match=location.hash.match(/^#note=(.+)$/);if(match){let id=null;try{id=decodeURIComponent(match[1])}catch{}if(id){const n=await getNote(id);if(n){currentId=id;editorView.hidden=false;listView.hidden=true;titleInput.value=n.title||'';bodyInput.value=n.body||'';editorHistory.reset(titleInput.value,bodyInput.value);selectedAttachmentIds.clear();attachmentSelectMode=false;$('deleteButton').hidden=!!n.trashed;saveStatus.textContent='';updateLiveStats();renderAttachments(n.attachments||[]);resizeBody();await syncEditorHeader();history.replaceState({notepadEditor:true,noteId:id},'',location.hash);return}}}renderList()}).catch(error=>{console.error('Database initialization failed',error);showToast('Penyimpanan lokal gagal dibuka. Data catatan tidak dihapus.')});
   window.notepadReady = databaseReadyPromise;
 })();
