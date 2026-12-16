@@ -33,7 +33,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
     const path = asset === './' ? 'index.html' : asset.replace(/^\.\//, '');
     await read(path);
   }
-  assert.match(serviceWorker, /notepad-shell-v37/);
+  assert.match(serviceWorker, /notepad-shell-v38/);
   for (const asset of ['styles.css', 'src\/database\/indexeddb.js', 'src\/core\/viewport.js', 'src\/core\/preferences.js']) assert.ok(serviceWorker.includes(asset), 'offline shell must precache ' + asset);
   const app = await read('app.js');
   assert.match(app, /\.\/src\/database\/indexeddb\.js/);
@@ -70,6 +70,23 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(app, /await databaseReadyPromise/);
   for (const declaration of ['const $ = id => document.getElementById(id)', 'const selectedIds = new Set()', 'const listView = $(\'listView\')']) assert.ok(app.includes(declaration), 'bootstrap declaration missing: ' + declaration);
   assert.doesNotMatch(app, /if\(!db\)/);
+});
+
+
+test('Google Drive backup is isolated in appDataFolder and validates restores', async () => {
+  const cloud = await read('src/features/cloud/google-drive-backup.js');
+  const config = await read('src/features/cloud/config.js');
+  const database = await read('src/database/indexeddb.js');
+  assert.match(cloud, /drive\\.appdata/);
+  assert.match(cloud, /spaces=appDataFolder/);
+  assert.match(cloud, /method: fileId \\? 'PATCH' : 'POST'/);
+  assert.match(cloud, /validateBackup/);
+  assert.match(cloud, /SHA-256/);
+  assert.match(cloud, /local-data-exists/);
+  assert.match(cloud, /Cadangan berisi catatan; upload kosong diblokir/);
+  assert.match(database, /notepad:database-change/);
+  assert.match(config, /GOOGLE_OAUTH_CLIENT_ID/);
+  assert.doesNotMatch(cloud, /localStorage\\.setItem\\([^,]*(token|access)/i);
 });
 
 test('security policy describes the browser-only product without obsolete Android signing requirements', async () => {
