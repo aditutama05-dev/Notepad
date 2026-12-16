@@ -52,7 +52,7 @@ function dataUrlToBlob(value, type) {
   return new Blob([bytes], { type: type || header.match(/^data:([^;]+)/)?.[1] || 'application/octet-stream' });
 }
 
-function validateBackup(payload) {
+async function validateBackup(payload) {
   if (!payload || payload.format !== BACKUP_FORMAT || payload.version !== BACKUP_VERSION || !Array.isArray(payload.notes)) {
     throw new Error('Format cadangan tidak didukung atau rusak');
   }
@@ -65,6 +65,13 @@ function validateBackup(payload) {
       if (attachment.blobData != null) dataUrlToBlob(attachment.blobData, attachment.type);
     }
   }
+  if (typeof payload.sha256 !== 'string') throw new Error('Checksum cadangan tidak tersedia');
+  const expected = payload.sha256;
+  const unsigned = { ...payload };
+  delete unsigned.sha256;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(unsigned)));
+  const actual = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  if (actual !== expected) throw new Error('Checksum cadangan tidak cocok');
   return payload;
 }
 
@@ -147,7 +154,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
       headers: { Authorization: 'Bearer ' + accessToken }
     });
     if (!response.ok) throw new Error('Cadangan Google Drive tidak dapat diunduh (' + response.status + ')');
-    const payload = validateBackup(await response.json());
+    const payload = await validateBackup(await response.json());
     return payload;
   }
 
