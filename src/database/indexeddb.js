@@ -81,9 +81,9 @@ export function createDatabase({ onQuotaExceeded = () => {} } = {}) {
       const tx = connection.transaction(STORE, 'readwrite');
       const store = tx.objectStore(STORE);
       try { store.clear(); for (const item of items) store.put(item); }
-      catch (error) { try { tx.abort(); } catch {} reject(error); return; }
+      catch (error) { if (error?.name === 'QuotaExceededError') onQuotaExceeded(); try { tx.abort(); } catch {} reject(error); return; }
       tx.oncomplete = () => { notifyDatabaseChange(); resolve(true); };
-      tx.onerror = () => reject(tx.error || new Error('Database replacement failed'));
+      tx.onerror = () => { if (tx.error?.name === 'QuotaExceededError') onQuotaExceeded(); reject(tx.error || new Error('Database replacement failed')); };
       tx.onabort = () => reject(tx.error || new Error('Database replacement aborted'));
     }),
     deleteNotesBatch: ids => new Promise((resolve, reject) => {
