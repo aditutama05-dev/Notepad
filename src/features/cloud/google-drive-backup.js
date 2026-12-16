@@ -184,17 +184,28 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     const content = JSON.stringify(payload);
     if (!fileId) await findBackup();
     const metadata = { name: BACKUP_NAME, mimeType: 'application/json', ...(fileId ? {} : { parents: ['appDataFolder'] }) };
-    const boundary = 'notepad_' + crypto.randomUUID();
-    const multipart = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-      JSON.stringify(metadata) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' +
-      content + '\r\n--' + boundary + '--';
     const endpoint = fileId
-      ? 'https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=multipart'
-      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-    const response = await authorizedFetch(endpoint, {
+      ? 'https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=resumable'
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable';
+    const initResponse = await authorizedFetch(endpoint, {
       method: fileId ? 'PATCH' : 'POST',
-      headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
-      body: multipart
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type': 'application/json',
+        'X-Upload-Content-Length': String(new TextEncoder().encode(content).length)
+      },
+      body: JSON.stringify(metadata)
+    });
+    if (!initResponse.ok) {
+      const detail = await initResponse.text().catch(() => '');
+      throw new Error('Sesi upload Google Drive gagal (' + initResponse.status + '): ' + detail.slice(0, 180));
+    }
+    const uploadUrl = initResponse.headers.get('Location');
+    if (!uploadUrl) throw new Error('Google Drive tidak memberikan URL sesi upload');
+    const response = await authorizedFetch(uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: content
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
