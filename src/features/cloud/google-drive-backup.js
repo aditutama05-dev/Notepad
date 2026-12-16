@@ -274,10 +274,17 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
       else status('ready', 'Google Drive terhubung. Belum ada cadangan.');
     } else if (fileId) {
       const backup = await downloadBackup();
-      if (backup && backup.notes.length) {
-        if (!backup.notes.length) await backupNow();
-        else if (!revisionsMatch(local, backup.notes)) { conflicted = true; status('conflict', 'Data lokal dan cloud berbeda. Pilih sumber data yang akan dipertahankan.'); }
-        else status('ready', 'Google Drive terhubung.');
+      if (backup?.notes?.length) {
+        if (!revisionsMatch(local, backup.notes)) {
+          conflicted = true;
+          status('conflict', 'Data lokal dan cloud berbeda. Pilih sumber data yang akan dipertahankan.');
+        } else {
+          conflicted = false;
+          status('ready', 'Google Drive terhubung.');
+        }
+      } else if (backup) {
+        conflicted = false;
+        await backupNow();
       } else status('ready', 'Google Drive terhubung.');
     } else {
       await backupNow();
@@ -307,6 +314,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
             return false;
           }
         } else if (local.length) await backupNow();
+        conflicted = false;
         status('ready', 'Google Drive terhubung');
       } else await backupNow();
       window.addEventListener('online', scheduleBackup);
