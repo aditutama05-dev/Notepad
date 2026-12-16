@@ -52,7 +52,7 @@ test('website entry point uses local ES modules and keeps PWA resources', async 
   assert.match(noteRenderer, /event.key !== 'Enter' && event.key !== ' '/);
   assert.match(app, /createAutosaveController/);
   assert.match(app, /createGoogleDriveBackup/);
-  assert.match(app, /cloudBackup\\.resume\\(\\)/);
+  assert.ok(app.includes('cloudBackup.resume()'));
   assert.match(app, /createNoteDownloader/);
   assert.match(app, /alreadyControlled/);
   assert.match(app, /controllerchange/);
