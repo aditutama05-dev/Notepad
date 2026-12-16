@@ -119,7 +119,7 @@ export function createGoogleDriveBackup({ database, getClientId, onStatus = () =
     if (accessToken && !interactive) return accessToken;
     return new Promise((resolve, reject) => {
       pendingToken = { resolve, reject };
-      try { tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' }); }
+      try { tokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : '' }); }
       catch (error) { pendingToken = null; reject(error); }
     });
   }
